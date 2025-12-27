@@ -1,7 +1,7 @@
 #include "KakuroBoard.h"
 
-bool KakuroBoard::ValidateRow(int x, int y){
-  if (!IsOnBoard(x, y)){
+bool KakuroBoard::validateRow(int x, int y){
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   if (tileMap[x][y] != KakuroTile::BLOCK)
@@ -19,8 +19,8 @@ bool KakuroBoard::ValidateRow(int x, int y){
   return sum == blockMap[x][y].first;
 };
 
-bool KakuroBoard::ValidateColumn(int x, int y){
-  if (!IsOnBoard(x, y)){
+bool KakuroBoard::validateColumn(int x, int y){
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   if (tileMap[x][y] != KakuroTile::BLOCK)
@@ -37,12 +37,12 @@ bool KakuroBoard::ValidateColumn(int x, int y){
   return sum == blockMap[x][y].second;
 };
 
-bool KakuroBoard::ValidateBoard(){
+bool KakuroBoard::validateBoard(){
   for (int i = 0; i < width; i++){
     for (int j = 0; j < height; j++){
       if (tileMap[i][j] !== KakuroTile::BLOCK)
 
-      if (!ValidateRow(i, j) || !ValidateColumn(i, j))
+      if (!validateRow(i, j) || !validateColumn(i, j))
         return false;
     }
   }

@@ -14,16 +14,16 @@ KakuroBoard::KakuroBoard(int width, int height) : height(height), width(width){
 
 KakuroBoard::~KakuroBoard(){};
 
-void KakuroBoard::SetTileType(int x, int y, KakuroTile type){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::setTileType(int x, int y, KakuroTile type){
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
-  
+
   tileMap[x][y] = type;
 };
 
-void KakuroBoard::SetHorizontalBlockValue(int x, int y, int value){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::setHorizontalBlockValue(int x, int y, int value){
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   if (tileMap[x][y] !== KakuroTile::BLOCK)
@@ -31,8 +31,8 @@ void KakuroBoard::SetHorizontalBlockValue(int x, int y, int value){
   blockMap[x][y].horizontal = value;
 };
 
-void KakuroBoard::SetVerticalBlockValue(int x, int y, int value){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::setVerticalBlockValue(int x, int y, int value){
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   if (tileMap[x][y] !== KakuroTile::BLOCK)
@@ -40,8 +40,8 @@ void KakuroBoard::SetVerticalBlockValue(int x, int y, int value){
   blockMap[x][y].vertical = value;
 };
 
-void KakuroBoard::SetBlockValue(int x, int y, int horizontal, int vertical) {
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::setBlockValue(int x, int y, int horizontal, int vertical) {
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   if (tileMap[x][y] !== KakuroTile::BLOCK)
@@ -50,8 +50,8 @@ void KakuroBoard::SetBlockValue(int x, int y, int horizontal, int vertical) {
   blockMap[x][y].vertical = vertical;
 };
 
-void KakuroBoard::EditBoardValue(int x, int y, int value ) {
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::editBoardValue(int x, int y, int value ) {
+  if (!isOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
   board[x][y] = value;
