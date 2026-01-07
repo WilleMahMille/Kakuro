@@ -2,48 +2,48 @@
 
 bool KakuroBoard::validateRow(int x, int y){
   if (!isOnBoard(x, y)){
-    throw out_of_range("Coordinates are out of range");
+    throw std::out_of_range("Coordinates are out of range");
   }
-  if (tileMap[x][y] != KakuroTile::BLOCK)
-    throw invalid_argument("Tile is not a block");
-  if (tileMap[x][y].first == 0)
+  if (board[x][y].type != KakuroTileType::BLOCK && board[x][y].type != KakuroTileType::VALUE)
+    throw std::invalid_argument("Tile is not a block");
+  if (board[x][y].horizontal == 0)
     return true;
 
   int sum = 0;
   for (int i = x; i < width; i++){
-    if (tileMap[i][y] == KakuroTile::BLOCK)
+    if (board[i][y].type == KakuroTileType::VALUE || board[i][y].type == KakuroTileType::BLOCK)
       break;
-    sum += board[i][y];
+    sum += board[i][y].value;
   }
 
-  return sum == blockMap[x][y].first;
+  return sum == board[x][y].horizontal;
 };
 
 bool KakuroBoard::validateColumn(int x, int y){
   if (!isOnBoard(x, y)){
-    throw out_of_range("Coordinates are out of range");
+    throw std::out_of_range("Coordinates are out of range");
   }
-  if (tileMap[x][y] != KakuroTile::BLOCK)
-    throw invalid_argument("Tile is not a block");
-  if (tileMap[x][y].second == 0)
+  if (board[x][y].type != KakuroTileType::BLOCK && board[x][y].type != KakuroTileType::VALUE)
+    throw std::invalid_argument("Tile is not a block");
+  if (board[x][y].vertical == 0)
     return true;
 
   int sum = 0;
   for (int i = y; i < height; i++){
-    if (tileMap[x][i] == KakuroTile::BLOCK)
+    if (board[x][i].type == KakuroTileType::VALUE || board[x][i].type == KakuroTileType::BLOCK)
       break;
-    sum += board[x][i];
+    sum += board[x][i].value;
   }
-  return sum == blockMap[x][y].second;
+  return sum == board[x][y].vertical;
 };
 
 bool KakuroBoard::validateBoard(){
   for (int i = 0; i < width; i++){
     for (int j = 0; j < height; j++){
-      if (tileMap[i][j] !== KakuroTile::BLOCK)
-
-      if (!validateRow(i, j) || !validateColumn(i, j))
-        return false;
+      if (board[i][j].type == KakuroTileType::VALUE) {
+        if (!validateRow(i, j) || !validateColumn(i, j))
+          return false;
+      }
     }
   }
   return true;

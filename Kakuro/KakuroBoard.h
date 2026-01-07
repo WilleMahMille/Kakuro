@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <vector>
 
-enum class KakuroTile{
+enum class KakuroTileType{
   EMPTY = 0,
   ODD = 1,
   EVEN = 2,
@@ -10,9 +10,15 @@ enum class KakuroTile{
   BLOCK = 4,
 };
 
-struct KakuroTileValue{
-  int horizontal, vertical;
+class KakuroTile{
+public:
+  KakuroTile() : type(KakuroTileType::EMPTY), value(0), horizontal(0), vertical(0) {}
+
+  KakuroTileType type;
+  int value; // Used when type is VALUE
+  int horizontal, vertical; // Used when type is BLOCK
 };
+
 
 class KakuroBoard {
 public:
@@ -20,45 +26,26 @@ public:
   KakuroBoard(int width, int height);
   ~KakuroBoard();
 
+  // Functions to edit board layout
+  void AddRow();
+  void AddColumn();
+
   // Functions to edit the board
-  void setTileType(int x, int y, KakuroTile type);
-  void setHorizontalBlockValue(int x, int y, int value);
-  void setVerticalBlockValue(int x, int y, int value);
+  void setTileType(int x, int y, KakuroTileType type);
+  void setBlockHorizontal(int x, int y, int value);
+  void setBlockVertical(int x, int y, int value);
   void setBlockValue(int x, int y, int horizontal, int vertical);
-  void editBoardValue(int x, int y, int value);
-  inline std::vector<std::vector<KakuroTile> > getTileMap() const { return tileMap; };
-  inline std::vector<std::vector<KakuroTileValue> > getBlockMap() const { return blockMap; };
-  inline std::vector<std::vector<int> > getBoard() const { return board; };
+  void setValue(int x, int y, int value);
+  inline std::vector<std::vector<KakuroTile> > getBoard() const { return board; };
 
-  // Validation functions
-  /**
-   * @brief Validates if a row is valid, starting from a given blocked position.
-   * @param x The x-coordinate of the blocked position.
-   * @param y The y-coordinate of the blocked position.
-   * @return True if the row is valid, false otherwise.
-   */
-  bool validateRow(int x, int y);
-
-  /**
-   * @brief Validates if a column is valid, starting from a given blocked position.
-   * @param x The x-coordinate of the blocked position.
-   * @param y The y-coordinate of the blocked position.
-   * @return True if the column is valid, false otherwise.
-   */
-  bool validateColumn(int x, int y);
-
-  /**
-   * @brief Validates if the entire board is valid.
-   * @return True if the board is valid, false otherwise.
-   */
   bool validateBoard();
+  bool validateRow(int x, int y);
+  bool validateColumn(int x, int y);
 
 private:
 
 
   int width, height;
-  std::vector<std::vector<KakuroTile> > tileMap;
-  std::vector<std::vector<KakuroTileValue > > blockMap;
-  std::vector<std::vector<int> > board;
+  std::vector<std::vector<KakuroTile> > board; // first index is column, second is row, so [x][y]
   inline bool isOnBoard(int x, int y) {return x > 0 && x < width && y > 0 && y < height; };
 };
