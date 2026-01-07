@@ -31,21 +31,21 @@ public:
   void AddColumn();
 
   // Functions to edit the board
-  void setTileType(int x, int y, KakuroTileType type);
-  void setBlockHorizontal(int x, int y, int value);
-  void setBlockVertical(int x, int y, int value);
-  void setBlockValue(int x, int y, int horizontal, int vertical);
-  void setValue(int x, int y, int value);
+  void SetTileType(int x, int y, KakuroTileType type);
+  void SetBlockHorizontal(int x, int y, int value);
+  void SetBlockVertical(int x, int y, int value);
+  void SetBlockValue(int x, int y, int horizontal, int vertical);
+  void SetValue(int x, int y, int value);
   inline std::vector<std::vector<KakuroTile> > getBoard() const { return board; };
 
-  bool validateBoard();
-  bool validateRow(int x, int y);
-  bool validateColumn(int x, int y);
+  bool ValidateBoard();
+  bool ValidateRow(int x, int y);
+  bool ValidateColumn(int x, int y);
 
 private:
 
 
   int width, height;
   std::vector<std::vector<KakuroTile> > board; // first index is column, second is row, so [x][y]
-  inline bool isOnBoard(int x, int y) {return x > 0 && x < width && y > 0 && y < height; };
+  inline bool IsOnBoard(int x, int y) {return x > 0 && x < width && y > 0 && y < height; };
 };

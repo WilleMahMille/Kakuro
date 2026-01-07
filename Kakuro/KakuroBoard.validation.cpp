@@ -1,7 +1,7 @@
 #include "KakuroBoard.h"
 
-bool KakuroBoard::validateRow(int x, int y){
-  if (!isOnBoard(x, y)){
+bool KakuroBoard::ValidateRow(int x, int y){
+  if (!IsOnBoard(x, y)){
     throw std::out_of_range("Coordinates are out of range");
   }
   if (board[x][y].type != KakuroTileType::BLOCK && board[x][y].type != KakuroTileType::VALUE)
@@ -19,8 +19,8 @@ bool KakuroBoard::validateRow(int x, int y){
   return sum == board[x][y].horizontal;
 };
 
-bool KakuroBoard::validateColumn(int x, int y){
-  if (!isOnBoard(x, y)){
+bool KakuroBoard::ValidateColumn(int x, int y){
+  if (!IsOnBoard(x, y)){
     throw std::out_of_range("Coordinates are out of range");
   }
   if (board[x][y].type != KakuroTileType::BLOCK && board[x][y].type != KakuroTileType::VALUE)
@@ -37,11 +37,11 @@ bool KakuroBoard::validateColumn(int x, int y){
   return sum == board[x][y].vertical;
 };
 
-bool KakuroBoard::validateBoard(){
+bool KakuroBoard::ValidateBoard(){
   for (int i = 0; i < width; i++){
     for (int j = 0; j < height; j++){
       if (board[i][j].type == KakuroTileType::VALUE) {
-        if (!validateRow(i, j) || !validateColumn(i, j))
+        if (!ValidateRow(i, j) || !ValidateColumn(i, j))
           return false;
       }
     }
