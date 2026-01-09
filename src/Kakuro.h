@@ -49,16 +49,18 @@
 class Kakuro {
 
 public:
-  Kakuro(int width, int height);
-  ~Kakuro();
+  Kakuro(int width, int height) : board(width, height) {}
+  inline ~Kakuro() {};
 
-  void SetTileType(int x, int y, KakuroTile type);
-  void SetBlockValue(int x, int y, int value);
-
-  void EditValue(int x, int y, int value);
+  int SetUpBoard();
   void Solve();
 
 private:
+  void PrintSetupMenu();
+  void PrintSelection(int x, int y);
+
+
   KakuroBoard board;
+
 
 };

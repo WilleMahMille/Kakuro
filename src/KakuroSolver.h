@@ -7,7 +7,7 @@ public:
   KakuroSolver(KakuroBoard& board);
   ~KakuroSolver();
 
-  void solve();
+  void Solve();
 
 private:
   KakuroBoard& board;

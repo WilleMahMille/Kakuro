@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <vector>
 
+
 enum class KakuroTileType{
   EMPTY = 0,
   ODD = 1,
@@ -14,9 +15,13 @@ class KakuroTile{
 public:
   KakuroTile() : type(KakuroTileType::EMPTY), value(0), horizontal(0), vertical(0) {}
 
+  void PrintTile(int startX, int startY);
+
   KakuroTileType type;
   int value; // Used when type is VALUE
   int horizontal, vertical; // Used when type is BLOCK
+private:
+  void PrintValue(int x, int y);
 };
 
 
@@ -25,6 +30,8 @@ public:
 
   KakuroBoard(int width, int height);
   ~KakuroBoard();
+
+  void PrintBoard(int x, int y);
 
   // Functions to edit board layout
   void AddRow();
@@ -38,9 +45,14 @@ public:
   void SetValue(int x, int y, int value);
   inline std::vector<std::vector<KakuroTile> > getBoard() const { return board; };
 
+  // Validation functions
   bool ValidateBoard();
   bool ValidateRow(int x, int y);
   bool ValidateColumn(int x, int y);
+
+  inline int GetWidth() const { return width; }
+  inline int GetHeight() const { return height; }
+
 
 private:
 
