@@ -1,0 +1,40 @@
+# ==========================================
+# Project Settings
+# ==========================================
+CXX      := clang++
+CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
+TARGET   := kakuro
+
+# ==========================================
+# File Discovery (Recursive)
+# ==========================================
+
+# Finds all .cpp files in src/ and any subfolders
+SRCS     := $(shell find src -name "*.cpp")
+# Finds all .o files that will be created
+OBJS     := $(SRCS:.cpp=.o)
+
+# ==========================================
+# Build Rules
+# ==========================================
+
+all: build
+
+# The build rule now includes a cleanup command at the end
+build: $(OBJS)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
+	@echo "Linking complete. Cleaning up object files..."
+	rm -f $(OBJS)
+
+# Rule to compile .cpp to .o
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+run: build
+	./$(TARGET)
+
+clean:
+	rm -f $(TARGET)
+	find src -name "*.o" -delete
+
+.PHONY: all build run clean
