@@ -49,6 +49,7 @@
 class Kakuro {
 
 public:
+  Kakuro() : board(10, 10) {}
   Kakuro(int width, int height) : board(width, height) {}
   inline ~Kakuro() {};
 
@@ -57,7 +58,7 @@ public:
 
 private:
   void PrintSetupMenu();
-  void PrintSelection(int x, int y);
+  void PrintSelection(int x, int y, int xOffset, int yOffset);
 
 
   KakuroBoard board;

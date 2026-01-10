@@ -1,14 +1,15 @@
 #include "KakuroBoard.h"
 #include <iostream>
-#include "Utils.h"
+#include "../utils/utils.h"
+#include "../utils/colors.h"
 
 
 using namespace std;
 
 void KakuroTile::PrintValue(int x, int y) {
-  const char fullBlock = static_cast<char>(219);
-  const char lowerHalfBlock = static_cast<char>(220);
-  const char upperHalfBlock = static_cast<char>(223);
+  const std::string fullBlock = "\u2588";
+  const std::string lowerHalfBlock = "\u2584";
+  const std::string upperHalfBlock = "\u2580";
 
   utils::MoveCursor(x, y);
   cout << " ";
@@ -67,37 +68,59 @@ void KakuroTile::PrintValue(int x, int y) {
 
 }
 
-void KakuroTile::PrintTile(int startX, int startY) {
-  const char lightShadow = static_cast<char>(176);
-  const char darkShadow = static_cast<char>(177);
-  const char fullBlock = static_cast<char>(219);
-  const char lowerHalfBlock = static_cast<char>(220);
-  const char upperHalfBlock = static_cast<char>(223);
+void KakuroTile::PrintTile(int xOffset, int yOffset) {
+  const std::string lightShadow = "\u2591";
+  const std::string mediumShadow = "\u2592";
+  const std::string darkShadow = "\u2593";
+  const std::string fullBlock = "\u2588";
+  const std::string lowerHalfBlock = "\u2584";
+  const std::string upperHalfBlock = "\u2580";
 
 
-  cout << "\033[" << startY << ";" << startX << "H";
+  utils::MoveCursor(xOffset, yOffset);
+
   if (type == KakuroTileType::EMPTY) {
-    cout << "  ";
-    cout << "\033[" << (startY + 1) << ";" << startX << "H";
-    cout << "  ";
+    cout << lightShadow << lightShadow << lightShadow;
+    utils::MoveCursor(xOffset, yOffset + 1);
+    cout << lightShadow << lightShadow << lightShadow;
   }
   else if (type == KakuroTileType::ODD) {
-    cout << lightShadow << lightShadow;
-
-    cout << "\033[" << (startY + 1) << ";" << startX << "H";
-    cout << lightShadow << lightShadow;
+    cout << mediumShadow << mediumShadow << mediumShadow;
+    utils::MoveCursor(xOffset, yOffset + 1);
+    cout << mediumShadow << mediumShadow << mediumShadow;
   }
   else if (type == KakuroTileType::EVEN) {
-    cout << darkShadow << darkShadow;
-    cout << "\033[" << (startY + 1) << ";" << startX << "H";
-    cout << darkShadow << darkShadow;
+    cout << darkShadow << darkShadow << darkShadow;
+    utils::MoveCursor(xOffset, yOffset + 1);
+    cout << darkShadow << darkShadow << darkShadow;
   }
   else if (type == KakuroTileType::VALUE) {
-    PrintValue(startX, startY);
+    PrintValue(xOffset, yOffset);
 
   } else if (type == KakuroTileType::BLOCK) {
-    cout << "(" << horizontal << "," << vertical << ")";
+    if (horizontal == 0 && vertical == 0) {
+      cout << fullBlock << fullBlock << fullBlock;
+      utils::MoveCursor(xOffset, yOffset + 1);
+      cout << fullBlock << fullBlock << fullBlock;
+    }
+    else {
+      cout << "\\";
+      if (horizontal > 0)
+        cout << to_string(horizontal);
+      else {
+        cout << fullBlock << fullBlock;
+      }
+      utils::MoveCursor(xOffset, yOffset + 1);
+
+      if (vertical > 0)
+        cout << to_string(vertical);
+      else {
+        cout << fullBlock << fullBlock;
+      }
+      cout << "\\";
+    }
   }
+  utils::MoveCursor(xOffset, yOffset);
 }
 
 KakuroBoard::KakuroBoard(int width, int height) : height(height), width(width){
@@ -110,15 +133,28 @@ KakuroBoard::KakuroBoard(int width, int height) : height(height), width(width){
 
 KakuroBoard::~KakuroBoard(){};
 
-void KakuroBoard::PrintBoard(int x, int y) {
+void KakuroBoard::PrintBoard(int xOffset, int yOffset) {
 
   for (int i = 0; i < width; i++){
-    int xPos = i * 3 + x;
+    int xPos = i * 3 + xOffset;
     for (int j = 0; j < height; j++){
-      int yPos = j * 2 + y;
+      int yPos = j * 2 + yOffset;
       board[i][j].PrintTile(xPos, yPos);
     }
   }
+}
+
+void KakuroBoard::PrintTile(int tileX, int tileY, int xOffset, int yOffset, bool selected) {
+  if (selected) {
+    utils::SetColor(Color::Green);
+  }
+  else {
+    utils::SetColor(Color::White);
+  }
+  int xPos = tileX * 3 + xOffset;
+  int yPos = tileY * 2 + yOffset;
+  board[tileX][tileY].PrintTile(xPos, yPos);
+  utils::SetColor(Color::White);
 }
 
 void KakuroBoard::AddRow(){
@@ -139,32 +175,22 @@ void KakuroBoard::SetTileType(int x, int y, KakuroTileType type){
   board[x][y].type = type;
 };
 
-void KakuroBoard::SetBlockHorizontal(int x, int y, int value){
+void KakuroBoard::SetHorizontalValue(int x, int y, int value){
   if (!IsOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
-  if (board[x][y].type != KakuroTileType::BLOCK)
-    throw invalid_argument("Tile is not a block");
+  board[x][y].type = KakuroTileType::BLOCK;
+  board[x][y].value = 0;
   board[x][y].horizontal = value;
 };
 
-void KakuroBoard::SetBlockVertical(int x, int y, int value){
+void KakuroBoard::SetVerticalValue(int x, int y, int value){
   if (!IsOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
   }
-  if (board[x][y].type != KakuroTileType::BLOCK)
-    throw invalid_argument("Tile is not a block");
+  board[x][y].type = KakuroTileType::BLOCK;
+  board[x][y].value = 0;
   board[x][y].vertical = value;
-};
-
-void KakuroBoard::SetBlockValue(int x, int y, int horizontal, int vertical) {
-  if (!IsOnBoard(x, y)){
-    throw out_of_range("Coordinates are out of range");
-  }
-  if (board[x][y].type != KakuroTileType::BLOCK)
-    throw invalid_argument("Tile is not a block");
-  board[x][y].horizontal = horizontal;
-  board[x][y].vertical = vertical;
 };
 
 void KakuroBoard::SetValue(int x, int y, int value ) {

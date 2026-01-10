@@ -31,7 +31,8 @@ public:
   KakuroBoard(int width, int height);
   ~KakuroBoard();
 
-  void PrintBoard(int x, int y);
+  void PrintBoard(int xOffset, int yOffset);
+  void PrintTile(int tileX, int tileY, int xOffset = 0, int yOffset = 0, bool selected = false);
 
   // Functions to edit board layout
   void AddRow();
@@ -39,9 +40,8 @@ public:
 
   // Functions to edit the board
   void SetTileType(int x, int y, KakuroTileType type);
-  void SetBlockHorizontal(int x, int y, int value);
-  void SetBlockVertical(int x, int y, int value);
-  void SetBlockValue(int x, int y, int horizontal, int vertical);
+  void SetHorizontalValue(int x, int y, int value);
+  void SetVerticalValue(int x, int y, int value);
   void SetValue(int x, int y, int value);
   inline std::vector<std::vector<KakuroTile> > getBoard() const { return board; };
 
@@ -59,5 +59,5 @@ private:
 
   int width, height;
   std::vector<std::vector<KakuroTile> > board; // first index is column, second is row, so [x][y]
-  inline bool IsOnBoard(int x, int y) {return x > 0 && x < width && y > 0 && y < height; };
+  inline bool IsOnBoard(int x, int y) {return x >= 0 && x < width && y >= 0 && y < height; };
 };
