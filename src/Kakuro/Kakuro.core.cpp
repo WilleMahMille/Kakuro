@@ -1,6 +1,7 @@
 #include "kakuro.h"
 #include <iostream>
 #include "../utils/utils.h"
+#include "KakuroSolver.h"
 
 
 void Kakuro::PrintSetupMenu() {
@@ -146,4 +147,7 @@ int Kakuro::SetUpBoard() {
 
 void Kakuro::Solve() {
   std::cout << "Solving..." << std::endl;
+
+  KakuroSolver solver(board);
+  solver.Solve();
 }

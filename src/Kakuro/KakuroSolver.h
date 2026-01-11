@@ -6,7 +6,7 @@
 class KakuroSolver {
 public:
   KakuroSolver(KakuroBoard& board);
-  ~KakuroSolver();
+  inline ~KakuroSolver() {};
 
   void Solve();
 

@@ -26,13 +26,8 @@ void KakuroSolver::KakuroSolverBoard::InitializePossibilities() {
 void KakuroSolver::KakuroSolverBoard::AddPossibilities(int row, int col) {
   KakuroTileType tileType = board.GetTileType(row, col);
 
-  if (tileType == KakuroTileType::EVEN) {
-    for (int i = 2; i < 10; i+=2) {
-      possibilities[row][col][i] = true;
-    }
-  }
-  if (tileType == KakuroTileType::ODD) {
-    for (int i = 1; i < 10; i+=2) {
+  if (tileType == KakuroTileType::NUMBER) {
+    for (int i = 0; i < 10; i++){
       possibilities[row][col][i] = true;
     }
   }
