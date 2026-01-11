@@ -11,12 +11,10 @@ int main() {
   utils::MoveCursor(0, 0);
   std::cout << "Enter width: ";
   std::cin >> width;
-  utils::MoveCursor(0, 0);
-  utils::ClearLine();
   std::cout << "Enter height: ";
   std::cin >> height;
+  utils::ClearScreen();
   utils::MoveCursor(0, 0);
-  utils::ClearLine();
 
   Kakuro kakuro = Kakuro(width, height);
   kakuro.SetUpBoard();

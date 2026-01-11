@@ -43,12 +43,12 @@ int utils::GetKey() {
 }
 
 
-int utils::GetNumber() {
+int utils::GetNumber(int minValue, int maxValue) {
 
   int number;
 
   if (std::cin >> number) {
-    if (number > 0)
+    if (number >= minValue && number <= maxValue)
     return number;
   }
   else {
@@ -56,5 +56,5 @@ int utils::GetNumber() {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
   }
-  return -1;
+  return INT_MIN;
 }

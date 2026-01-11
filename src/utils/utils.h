@@ -10,7 +10,7 @@ namespace utils {
   inline void SetColor(const char* color) { std::cout << color; };
 
   int GetKey();
-  int GetNumber();
+  int GetNumber(int minValue = INT_MIN, int maxValue = INT_MAX);
 
 
 }

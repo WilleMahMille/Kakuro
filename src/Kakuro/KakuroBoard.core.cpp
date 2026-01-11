@@ -104,20 +104,26 @@ void KakuroTile::PrintTile(int xOffset, int yOffset) {
       cout << fullBlock << fullBlock << fullBlock;
     }
     else {
-      cout << "\\";
-      if (horizontal > 0)
+      if (horizontal > 0){
+        cout << "\\";
         cout << to_string(horizontal);
+        if (horizontal < 10)
+          cout << " ";
+      }
       else {
-        cout << fullBlock << fullBlock;
+        cout <<" \\ ";
       }
       utils::MoveCursor(xOffset, yOffset + 1);
 
-      if (vertical > 0)
+      if (vertical > 0){
+        if (vertical < 10)
+          cout << " ";
         cout << to_string(vertical);
-      else {
-        cout << fullBlock << fullBlock;
+        cout << "\\";
       }
-      cout << "\\";
+      else {
+        cout << " \\ ";
+      }
     }
   }
   utils::MoveCursor(xOffset, yOffset);
@@ -165,6 +171,22 @@ void KakuroBoard::AddRow(){
 
 void KakuroBoard::AddColumn() {
   board.push_back(vector<KakuroTile>(height));
+}
+
+void KakuroBoard::RemoveRow(int row) {
+  if (!IsOnBoard(row, 0)) {
+    throw out_of_range("Row is out of range");
+  }
+  board.erase(board.begin() + row);
+}
+
+void KakuroBoard::RemoveColumn(int column) {
+  if (!IsOnBoard(0, column)) {
+    throw out_of_range("Column is out of range");
+  }
+  for (int i = 0; i < height; i++) {
+    board[i].erase(board[i].begin() + column);
+  }
 }
 
 void KakuroBoard::SetTileType(int x, int y, KakuroTileType type){
