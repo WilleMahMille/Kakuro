@@ -3,16 +3,13 @@
 #include <vector>
 
 enum class KakuroTileType{
-  EMPTY = 0,
-  ODD = 1,
-  EVEN = 2,
-  VALUE = 3,
-  BLOCK = 4,
+  BLOCK = 0,
+  NUMBER = 1,
 };
 
 class KakuroTile{
 public:
-  KakuroTile() : type(KakuroTileType::BLOCK), value(0), horizontal(0), vertical(0) {}
+  KakuroTile() : type(KakuroTileType::NUMBER), value(0), horizontal(0), vertical(0) {}
 
   void PrintTile(int startX, int startY);
 

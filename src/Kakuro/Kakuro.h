@@ -51,7 +51,7 @@ class Kakuro {
 public:
   Kakuro() : board(10, 10) {}
   Kakuro(int width, int height) : board(width, height) {}
-  inline ~Kakuro() {};
+  inline ~Kakuro() { };
 
   int SetUpBoard();
   void Solve();

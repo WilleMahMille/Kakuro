@@ -17,8 +17,8 @@ void Kakuro::PrintSetupMenu() {
   std::cout << "Keybinds: " << std::endl;
   std::cout << "w - move up     \t\t v - set vertical value" << std::endl;
   std::cout << "s - move down   \t\t h - set horizontal value" << std::endl;
-  std::cout << "a - move left   \t\t e - set even tile" << std::endl;
-  std::cout << "d - move right  \t\t o - set odd tile" << std::endl;
+  std::cout << "a - move left   \t\t n - set number tile type" << std::endl;
+  std::cout << "d - move right  \t\t b - set block tile type" << std::endl;
   std::cout << "q - quit to menu" << std::endl;
   std::cout << "c - confirm board" << std::endl;
 
@@ -94,14 +94,14 @@ int Kakuro::SetUpBoard() {
         board.PrintTile(x, y, xOffset, yOffset, true);
         break;
 
-        case 'e':
-        board.SetTileType(x, y, KakuroTileType::EVEN);
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        case 'b':
+          board.SetTileType(x, y, KakuroTileType::BLOCK);
+          board.PrintTile(x, y, xOffset, yOffset, true);
         break;
 
-        case 'o':
-        board.SetTileType(x, y, KakuroTileType::ODD);
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        case 'n':
+          board.SetTileType(x, y, KakuroTileType::NUMBER);
+          board.PrintTile(x, y, xOffset, yOffset, true);
         break;
 
         case 'v':
