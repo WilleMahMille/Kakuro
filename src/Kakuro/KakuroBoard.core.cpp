@@ -163,32 +163,6 @@ void KakuroBoard::PrintTile(int tileX, int tileY, int xOffset, int yOffset, bool
   utils::SetColor(Color::White);
 }
 
-void KakuroBoard::AddRow(){
-  for (int i = 0; i < width; i++) {
-    board[i].push_back(KakuroTile());
-  }
-}
-
-void KakuroBoard::AddColumn() {
-  board.push_back(vector<KakuroTile>(height));
-}
-
-void KakuroBoard::RemoveRow(int row) {
-  if (!IsOnBoard(row, 0)) {
-    throw out_of_range("Row is out of range");
-  }
-  board.erase(board.begin() + row);
-}
-
-void KakuroBoard::RemoveColumn(int column) {
-  if (!IsOnBoard(0, column)) {
-    throw out_of_range("Column is out of range");
-  }
-  for (int i = 0; i < height; i++) {
-    board[i].erase(board[i].begin() + column);
-  }
-}
-
 void KakuroBoard::SetTileType(int x, int y, KakuroTileType type){
   if (!IsOnBoard(x, y)){
     throw out_of_range("Coordinates are out of range");
@@ -221,3 +195,31 @@ void KakuroBoard::SetValue(int x, int y, int value ) {
   }
   board[x][y].value = value;
 };
+
+KakuroTileType KakuroBoard::GetTileType(int x, int y) {
+  if (!IsOnBoard(x, y)){
+    throw out_of_range("Coordinates are out of range");
+  }
+  return board[x][y].type;
+}
+
+int KakuroBoard::GetHorizontalValue(int x, int y) {
+  if (!IsOnBoard(x, y)){
+    throw out_of_range("Coordinates are out of range");
+  }
+  return board[x][y].horizontal;
+}
+
+int KakuroBoard::GetVerticalValue(int x, int y) {
+  if (!IsOnBoard(x, y)){
+    throw out_of_range("Coordinates are out of range");
+  }
+  return board[x][y].vertical;
+}
+
+int KakuroBoard::GetValue(int x, int y) {
+  if (!IsOnBoard(x, y)){
+    throw out_of_range("Coordinates are out of range");
+  }
+  return board[x][y].value;
+}
