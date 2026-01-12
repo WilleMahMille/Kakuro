@@ -35,6 +35,7 @@ public:
   bool ValidateBoard();
   bool ValidateRow(int x, int y);
   bool ValidateColumn(int x, int y);
+  inline bool IsOnBoard(int x, int y) {return x >= 0 && x < width && y >= 0 && y < height; };
 
   // setters
   void SetTileType(int x, int y, KakuroTileType type);
@@ -54,5 +55,4 @@ private:
 
   int width, height;
   std::vector<std::vector<KakuroTile> > board; // first index is column, second is row, so [x][y]
-  inline bool IsOnBoard(int x, int y) {return x >= 0 && x < width && y >= 0 && y < height; };
 };
