@@ -149,6 +149,10 @@ void KakuroBoard::SetTileType(int x, int y, KakuroTileType type){
   }
 
   board[x][y].type = type;
+  if (type == KakuroTileType::NUMBER) {
+    board[x][y].horizontal = 0;
+    board[x][y].vertical = 0;
+  }
 };
 
 void KakuroBoard::SetHorizontalValue(int x, int y, int value){
