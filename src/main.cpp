@@ -6,8 +6,9 @@ int main() {
   std::setlocale(LC_ALL, "");
 
   int setup = 0;
-  Kakuro kakuro;
+  Kakuro *kakuro = nullptr;
 
+  // todo: Update the menu flow
   while (setup == 0) {
     utils::ClearScreen();
     int width, height;
@@ -19,11 +20,15 @@ int main() {
     utils::ClearScreen();
     utils::MoveCursor(0, 0);
 
-    Kakuro kakuro = Kakuro(width, height);
-    setup = kakuro.SetUpBoard();
+    kakuro = new Kakuro(width, height);
+    setup = kakuro->SetUpBoard();
+
   }
 
-  kakuro.Solve();
+  utils::ClearScreen();
+
+  kakuro->Solve();
+
 
 
   return 0;

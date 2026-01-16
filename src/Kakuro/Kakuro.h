@@ -49,11 +49,12 @@
 class Kakuro {
 
 public:
-  Kakuro() : board(10, 10) {}
+
   Kakuro(int width, int height) : board(width, height) {}
   inline ~Kakuro() { };
 
   int SetUpBoard();
+  inline void PrintBoard(int xOffset = xMenuOffset, int yOffset = yMenuOffset) { board.PrintBoard(xOffset, yOffset); }
   void Solve();
 
 private:
@@ -63,5 +64,8 @@ private:
 
   KakuroBoard board;
 
+
+  // CONSTANTS
+  inline static const int xMenuOffset = 1, yMenuOffset = 2;
 
 };

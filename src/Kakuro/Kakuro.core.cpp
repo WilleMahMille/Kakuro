@@ -5,13 +5,14 @@
 
 
 void Kakuro::PrintSetupMenu() {
+  utils::MoveCursor(0,0);
 
   std::cout << "Setting up board, set the values and use c to confirm board to solve" << std::endl;
 
 
   utils::MoveCursor(0, 4 + 2 * board.GetHeight());
 
-  board.PrintBoard(1, 2);
+  PrintBoard();
 
   utils::MoveCursor(0, 4 + 2 * board.GetHeight());
 
@@ -30,7 +31,7 @@ void Kakuro::PrintSelection(int x, int y, int xOffset, int yOffset) {
 }
 
 int Kakuro::SetUpBoard() {
-  const int xOffset = 1, yOffset = 2;
+
 
   int keyInput, numInput;
   char confirm;
@@ -42,12 +43,12 @@ int Kakuro::SetUpBoard() {
   PrintSetupMenu();
 
   while (true) {
-    PrintSelection(x, y, xOffset, yOffset);
+    PrintSelection(x, y, xMenuOffset, yMenuOffset);
     keyInput = utils::GetKey();
 
     // clear status message or input
     if (!statusMessageDisplay) {
-      utils::MoveCursor(xOffset, 2 * board.GetHeight() + yOffset);
+      utils::MoveCursor(xMenuOffset, 2 * board.GetHeight() + yMenuOffset);
       utils::ClearLine();
     }
     else {
@@ -59,58 +60,60 @@ int Kakuro::SetUpBoard() {
       return 0;
 
       case 'c':
-        utils::MoveCursor(0, y * board.GetHeight() + 1 );
+        utils::MoveCursor(0, 2 * board.GetHeight() + yMenuOffset);
         std::cout << "Confirm board? All non-set tiles will be set to blocks (Y/N) ";
         std::cin >> confirm;
         if (confirm == 'Y' || confirm == 'y') {
           return 1;
         }
+        utils::ClearScreen();
+        PrintSetupMenu();
         break;
 
       case 'w':
-        board.PrintTile(x, y, xOffset, yOffset, false);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, false);
         if (y != 0)
           y--;
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
       case 's':
-        board.PrintTile(x, y, xOffset, yOffset, false);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, false);
         if (y != board.GetHeight() - 1)
           y++;
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
       case 'a':
-        board.PrintTile(x, y, xOffset, yOffset, false);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, false);
         if (x != 0)
           x--;
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
       case 'd':
-        board.PrintTile(x, y, xOffset, yOffset, false);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, false);
         if (x != board.GetWidth() - 1)
             x++;
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
         case 'b':
           board.SetTileType(x, y, KakuroTileType::BLOCK);
-          board.PrintTile(x, y, xOffset, yOffset, true);
+          board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
         case 'n':
           board.SetTileType(x, y, KakuroTileType::NUMBER);
-          board.PrintTile(x, y, xOffset, yOffset, true);
+          board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
         case 'v':
-        utils::MoveCursor(xOffset, 2 * board.GetHeight() + yOffset);
+        utils::MoveCursor(xMenuOffset, 2 * board.GetHeight() + yMenuOffset);
         std::cout << "Enter vertical value: ";
         numInput = utils::GetNumber(0, 55);
-        utils::MoveCursor(xOffset, 2 * board.GetHeight() + yOffset);
-        utils::ClearLine();
+        utils::ClearScreen();
+        PrintSetupMenu();
 
         if (numInput != INT_MIN) {
           board.SetVerticalValue(x, y, numInput);
@@ -119,15 +122,15 @@ int Kakuro::SetUpBoard() {
           std::cout << "Number too large or small, please enter a valid number";
           statusMessageDisplay = true;
         }
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
         case 'h':
-        utils::MoveCursor(xOffset, 2 * board.GetHeight() + yOffset);
+        utils::MoveCursor(xMenuOffset, 2 * board.GetHeight() + yMenuOffset);
         std::cout << "Enter horizontal value: ";
         numInput = utils::GetNumber(0, 55);
-        utils::MoveCursor(xOffset, 2 * board.GetHeight() + yOffset);
-        utils::ClearLine();
+        utils::ClearScreen();
+        PrintSetupMenu();
 
         if (numInput != INT_MIN) {
           board.SetHorizontalValue(x, y, numInput);
@@ -136,7 +139,7 @@ int Kakuro::SetUpBoard() {
           std::cout << "Number too large or small, please enter a valid number";
           statusMessageDisplay = true;
         }
-        board.PrintTile(x, y, xOffset, yOffset, true);
+        board.PrintTile(x, y, xMenuOffset, yMenuOffset, true);
         break;
 
       default:
@@ -146,8 +149,33 @@ int Kakuro::SetUpBoard() {
 }
 
 void Kakuro::Solve() {
+  utils::ClearScreen();
   std::cout << "Solving..." << std::endl;
 
   KakuroSolver solver(board);
   solver.Solve();
+  std::cout << "Solved!" << std::endl;
+
+  std::cout << "Board:" << std::endl;
+
+  for (int j = 0; j < board.GetHeight(); j++) {
+    for (int i = 0; i < board.GetWidth(); i++) {
+      std::cout << board.GetValue(i, j);
+    }
+    std::cout << std::endl;
+  }
+  std::cout << "Possibilities:" << std::endl;
+
+  for (int j = 0; j < board.GetHeight(); j++) {
+    for (int i = 0; i < board.GetWidth(); i++) {
+      int possibilities = solver.GetPossibilities(i, j);
+      for (int k = 1; k < 10; k++) {
+        if (possibilities & (1 << k)) {
+          std::cout << k;
+        }
+      }
+      std::cout << "|";
+    }
+    std::cout << std::endl;
+  }
 }
