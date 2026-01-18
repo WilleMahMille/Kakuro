@@ -181,7 +181,7 @@ void KakuroBoard::SetValue(int row, int col, int value){
 
 KakuroTileType KakuroBoard::GetTileType(int row, int col) {
   if (!IsOnBoard(row, col)){
-    throw out_of_range("Coordinates are out of range");
+    throw out_of_range("GetTileType Coordinates are out of range, row");
   }
   return board[row][col].type;
 }

@@ -31,17 +31,17 @@ void KakuroSolver::KakuroSolverBoard::InitializePossibilities() {
   }
 }
 
-std::vector<KakuroSolver::RestrictionPosition> KakuroSolver::KakuroSolverBoard::InitializeRestrictions() {
-  std::vector<RestrictionPosition> restrictions;
+std::vector<KakuroSolver::BoardRestriction> KakuroSolver::KakuroSolverBoard::InitializeRestrictions() {
+  std::vector<BoardRestriction> restrictions;
 
   for (int row = 0; row < board.GetHeight(); row++) {
     for (int col = 0; col < board.GetWidth(); col++) {
       if (board.GetTileType(row, col) == KakuroTileType::BLOCK && (board.GetHorizontalValue(row, col) != 0 || board.GetVerticalValue(row, col) != 0)) {
         if (board.GetHorizontalValue(row, col) != 0) {
-          restrictions.push_back(FindHorizontalRestriction(row, col));
+          restrictions.push_back(FindRestriction(row, col, true));
         }
         if (board.GetVerticalValue(row, col) != 0) {
-          restrictions.push_back(FindVerticalRestriction(row, col));
+          restrictions.push_back(FindRestriction(row, col, false));
         }
       }
     }
@@ -53,58 +53,83 @@ int KakuroSolver::KakuroSolverBoard::GetPossibilities(int row, int col) {
   return possibilities[row][col];
 }
 
-KakuroSolver::RestrictionPosition KakuroSolver::KakuroSolverBoard::FindHorizontalRestriction(int row, int col) {
+KakuroSolver::BoardRestriction KakuroSolver::KakuroSolverBoard::FindRestriction(int startRow, int startCol, bool isHorizontal) {
   const int width = board.GetWidth();
-
-  for (int i = col + 1; i < width; i++) {
-    if (board.GetTileType(row, i) == KakuroTileType::BLOCK) {
-      KakuroSolver::RestrictionPosition restriction = {
-        .row = row,
-        .col = col,
-        .length = i - (col + 1),
-        .value = board.GetHorizontalValue(row, col),
-        .isHorizontal = true,
-      };
-      return restriction;
-    }
-  }
-  return {
-    .row = row,
-    .col = col,
-    .length = width - (col + 1),
-    .value = board.GetHorizontalValue(row, col),
-    .isHorizontal = true,
-  };
-}
-
-KakuroSolver::RestrictionPosition KakuroSolver::KakuroSolverBoard::FindVerticalRestriction(int row, int col) {
   const int height = board.GetHeight();
+  int value = isHorizontal ? board.GetHorizontalValue(startRow, startCol) : board.GetVerticalValue(startRow, startCol);
 
-  for (int i = row + 1; i < height; i++) {
-    if (board.GetTileType(i, col) == KakuroTileType::BLOCK) {
+  int startIter = (isHorizontal ? startCol : startRow) + 1;
+  int endIter = isHorizontal ? width : height;
+
+
+  for (int i = startIter; i < endIter; i++) {
+    int row = isHorizontal ? startRow : i;
+    int col = isHorizontal ? i : startCol;
+    if (board.GetTileType(row, col) == KakuroTileType::BLOCK) {
+      int length = i - startIter;
+      std::vector<int> partitions = GeneratePartitions(length, value);
+      std::cout << "partitions found for value " << value << ":";
+      for (int partition : partitions) {
+        std::cout << " " << partition;
+      }
+      std::cout << std::endl;
+
       return {
-        .row = row,
-        .col = col,
-        .length = i - (row + 1),
-        .value = board.GetVerticalValue(row, col),
-        .isHorizontal = false,
+        .row = startRow,
+        .col = startCol,
+        .length = length,
+        .value = value,
+        .isHorizontal = isHorizontal,
+        .partitions = GeneratePartitions(length, value),
       };
     }
   }
+  int length = endIter - startIter;
   return {
-    .row = row,
-    .col = col,
-    .length = height - (row + 1),
-    .value = board.GetVerticalValue(row, col),
-    .isHorizontal = false,
+    .row = startRow,
+    .col = startCol,
+    .length = length,
+    .value = value,
+    .isHorizontal = isHorizontal,
+    .partitions = GeneratePartitions(length, value),
   };
 }
-
 
 void KakuroSolver::KakuroSolverBoard::RemovePossibilities(int row, int col, int bitmask) {
   if(!board.IsOnBoard(row, col)) {
     std::cerr << "Trying to remove possibilities " << bitmask << " from off-board tile, row:" << row << ", col:" << col << std::endl;
     return;
   }
+  std::cout << "Removing possibilities " << bitmask << " from row " << row << " col " << col << std::endl;
   possibilities[row][col] &= ~bitmask;
+}
+
+std::vector<int> KakuroSolver::KakuroSolverBoard::GeneratePartitions(int length, int targetSum) {
+  std::vector<int> result;
+
+  // Iterate through all possible digit combinations using bits 1-9
+  // Maximum mask is (1 << 10) - 2 = 1022 (all bits 1-9 set)
+  const unsigned int MAX_MASK = (1 << 10) - 2;
+
+  for (unsigned int mask = 2; mask <= MAX_MASK; mask += 2) {
+    // Count how many bits are set (should equal length)
+    // Shift right by 1 to count bits 1-9 as bits 0-8 for popcount
+    if (std::popcount(static_cast<unsigned int>(mask)) != length) {
+      continue;
+    }
+
+    // Calculate sum of digits in this mask
+    int sum = 0;
+    for (int digit = 1; digit <= 9; digit++) {
+      if (mask & (1 << digit)) {
+        sum += digit;
+      }
+    }
+
+    if (sum == targetSum) {
+      result.push_back(mask);
+    }
+  }
+
+  return result;
 }

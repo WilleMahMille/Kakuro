@@ -281,35 +281,16 @@ void Kakuro::LoadTestBoard() {
 void Kakuro::Solve() {
   utils::ClearScreen();
   std::cout << "Solving..." << std::endl;
-
-  KakuroSolver solver(board);
-  solver.Solve();
-  std::cout << "Solved!" << std::endl;
-
-  std::cout << "Board:" << std::endl;
-
-  PrintBoard();
-
   std::cout << std::endl << std::endl;
 
-  for (int row = 0; row < board.GetHeight(); row++) {
-    for (int col = 0; col < board.GetWidth(); col++) {
-      std::cout << board.GetValue(row, col);
-    }
-    std::cout << std::endl;
-  }
-  std::cout << "Possibilities:" << std::endl;
 
-  for (int row = 0; row < board.GetHeight(); row++) {
-    for (int col = 0; col < board.GetWidth(); col++) {
-      int possibilities = solver.GetPossibilities(row, col);
-      for (int k = 1; k < 10; k++) {
-        if (possibilities & (1 << k)) {
-          std::cout << k;
-        }
-      }
-      std::cout << "|";
-    }
-    std::cout << std::endl;
+  KakuroSolver solver(board);
+  for (int i = 0; i < 1; i++) {
+    solver.SolveStep();
   }
+  std::cout << "Solved!" << std::endl;
+  std::cout << "Board:" << std::endl;
+  std::cout << std::endl << std::endl;
+
+  solver.PrintBoardWithPossibilities();
 }

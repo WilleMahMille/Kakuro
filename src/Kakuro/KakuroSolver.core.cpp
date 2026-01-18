@@ -1,15 +1,16 @@
 #include "KakuroSolver.h"
 #include <iostream>
 #include <bit>
+#include <iomanip>
 
 
 KakuroSolver::KakuroSolver(KakuroBoard& board) : board(board), solverBoard(board) {
   restrictions = solverBoard.InitializeRestrictions();
-  InitializePartitions();
+  std::cout << "Restrictions found : " << restrictions.size() << std::endl;
 }
 
 
-void KakuroSolver::Solve() {
+void KakuroSolver::SolveAll() {
   std::cout << "Solving Kakuro Board..." << std::endl;
 
   int iterCount = 0;
@@ -17,12 +18,20 @@ void KakuroSolver::Solve() {
   while (updated && iterCount < 100) {
     iterCount++;
     std::cout << "iter: " << iterCount << std::endl;
-    updated = EliminatePartitions();
-    UpdatePossibilitiesFromPartitions();
-    updated = UpdateValues() || updated;
+
+    updated = SolveStep();
   }
 
   std::cout << "Solving complete." << std::endl;
+}
+
+bool KakuroSolver::SolveStep() {
+  bool updated = false;
+  updated = EliminatePartitions();
+  UpdatePossibilitiesFromPartitions();
+  updated = UpdateValues() || updated;
+
+  return updated;
 }
 
 bool KakuroSolver::UpdateValues() {
@@ -61,45 +70,10 @@ bool KakuroSolver::UpdatePossibilities(int row, int col) {
   return false;
 }
 
-void KakuroSolver::InitializePartitions() {
-  for (RestrictionPosition& restriction : restrictions) {
-    restriction.partitions = GeneratePartitions(restriction.length, restriction.value);
-  }
-}
-
-std::vector<int> KakuroSolver::GeneratePartitions(int length, int targetSum) {
-  std::vector<int> result;
-
-  // Iterate through all possible digit combinations (bitmasks from 1 to 511)
-  // Each bit position 1-9 represents whether that digit is included
-  for (unsigned int mask = 1; mask <= (1 << 9); mask++) {
-
-    if (std::popcount(static_cast<unsigned int>(mask >> 1)) != length) {
-      continue;
-    }
-
-    // Calculate sum of digits in this mask
-    int sum = 0;
-    int digitCount = 0;
-    for (int digit = 1; digit <= 9; digit++) {
-      if (mask & (1 << digit)) {
-        digitCount++;
-        sum += digit;
-      }
-    }
-
-    if (sum == targetSum) {
-      result.push_back(mask);
-    }
-  }
-
-  return result;
-}
-
 bool KakuroSolver::EliminatePartitions() {
   bool anyEliminated = false;
 
-  for (RestrictionPosition& restriction : restrictions) {
+  for (BoardRestriction& restriction : restrictions) {
     std::vector<int> remainingPartitions;
 
     for (int partition : restriction.partitions) {
@@ -109,6 +83,10 @@ bool KakuroSolver::EliminatePartitions() {
     }
 
     if (remainingPartitions.size() < restriction.partitions.size()) {
+      if (remainingPartitions.size() == 0) {
+        std::cout << "empty remaining partitions for restriction " << restriction.value << " at row " << restriction.row << " col " << restriction.col << std::endl;
+      }
+
       anyEliminated = true;
       restriction.partitions = remainingPartitions;
     }
@@ -117,7 +95,7 @@ bool KakuroSolver::EliminatePartitions() {
   return anyEliminated;
 }
 
-bool KakuroSolver::IsPartitionValid(const RestrictionPosition& restriction, int partition) {
+bool KakuroSolver::IsPartitionValid(const BoardRestriction& restriction, int partition) {
   for (int i = 1; i <= restriction.length; i++) {
     int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + i;
     int cellCol = restriction.isHorizontal ? restriction.col + i : restriction.col;
@@ -140,26 +118,119 @@ bool KakuroSolver::IsPartitionValid(const RestrictionPosition& restriction, int 
 }
 
 void KakuroSolver::UpdatePossibilitiesFromPartitions() {
-  for (const RestrictionPosition& restriction : restrictions) {
+  for (const BoardRestriction& restriction : restrictions) {
     int allowedDigits = ComputeAllowedDigits(restriction);
+    if (allowedDigits == 0) {
+      std::cout << "Not allowed digits for restriction at row " << restriction.row << " col " << restriction.col << " with value " << restriction.value << " and length " << restriction.length << std::endl;
+    }
     RemoveDisallowedPossibilities(restriction, allowedDigits);
   }
 }
 
-int KakuroSolver::ComputeAllowedDigits(const RestrictionPosition& restriction) {
+int KakuroSolver::ComputeAllowedDigits(const BoardRestriction& restriction) {
   int allowed = 0;
+  std::cout << "partition length: " << restriction.partitions.size() << std::endl;
   for (int partition : restriction.partitions) {
     allowed |= partition;
   }
   return allowed;
 }
 
-void KakuroSolver::RemoveDisallowedPossibilities(const RestrictionPosition& restriction, int allowedDigits) {
+void KakuroSolver::RemoveDisallowedPossibilities(const BoardRestriction& restriction, int allowedDigits) {
+  const int ALL_DIGITS_MASK = (1 << 10) - 2;
+
   for (int i = 1; i <= restriction.length; i++) {
     int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + i;
     int cellCol = restriction.isHorizontal ? restriction.col + i : restriction.col;
 
-    solverBoard.RemovePossibilities(cellRow, cellCol, ~allowedDigits);
+    int disallowedDigits = ALL_DIGITS_MASK & ~allowedDigits;
+
+
+    solverBoard.RemovePossibilities(cellRow, cellCol, disallowedDigits);
 
   }
+}
+
+void KakuroSolver::PrintBoardWithPossibilities() {
+  const int cellWidth = 7;  // Width for each cell
+  const int cellHeight = 3; // Height for each cell (3 rows for 3x3 grid)
+
+  std::cout << "Board with Possibilities:" << std::endl;
+
+  for (int row = 0; row < board.GetHeight(); row++) {
+    // Print top border of row
+    for (int col = 0; col < board.GetWidth(); col++) {
+      std::cout << "+";
+      for (int i = 0; i < cellWidth; i++) {
+        std::cout << "-";
+      }
+    }
+    std::cout << "+" << std::endl;
+
+    // Print each of the 3 lines for this row
+    for (int lineInCell = 0; lineInCell < cellHeight; lineInCell++) {
+      for (int col = 0; col < board.GetWidth(); col++) {
+        std::cout << "|";
+
+        KakuroTileType type = board.GetTileType(row, col);
+
+        if (type == KakuroTileType::BLOCK) {
+          // Print block tile with clue values
+          if (lineInCell == 0) {
+            int horizontal = board.GetHorizontalValue(row, col);
+            if (horizontal > 0) {
+              std::cout << "\\  " << std::setw(2) << horizontal << "  ";
+            } else {
+              std::cout << " \\     ";
+            }
+          } else if (lineInCell == 1) {
+            std::cout << "   \\   ";
+          } else {
+            int vertical = board.GetVerticalValue(row, col);
+            if (vertical > 0) {
+              std::cout << "  " << std::setw(2) << vertical << "  \\";
+            } else {
+              std::cout << "     \\ ";
+            }
+          }
+        } else {
+          // NUMBER tile - print possibilities as 3x3 grid
+          int possibilities = solverBoard.GetPossibilities(row, col);
+          int cellValue = board.GetValue(row, col);
+
+          if (cellValue != 0) {
+            // Cell is solved - show the value centered
+            if (lineInCell == 1) {
+              std::cout << "  [" << cellValue << "]  ";
+            } else {
+              std::cout << "       ";
+            }
+          } else {
+            // Show possibilities
+            std::cout << " ";
+            for (int digitInLine = 0; digitInLine < 3; digitInLine++) {
+              int digit = lineInCell * 3 + digitInLine + 1;
+              if (possibilities & (1 << digit)) {
+                std::cout << digit;
+              } else {
+                std::cout << " ";
+              }
+              if (digitInLine < 2) std::cout << " ";
+            }
+            std::cout << " ";
+          }
+        }
+      }
+      std::cout << "|" << std::endl;
+    }
+  }
+
+  // Print bottom border
+  for (int col = 0; col < board.GetWidth(); col++) {
+    std::cout << "+";
+    for (int i = 0; i < cellWidth; i++) {
+      std::cout << "-";
+    }
+  }
+  std::cout << "+" << std::endl;
 }

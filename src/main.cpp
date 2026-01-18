@@ -40,7 +40,10 @@ int main() {
 
   utils::ClearScreen();
 
+
   kakuro->Solve();
+
+
 
   delete kakuro;
 
