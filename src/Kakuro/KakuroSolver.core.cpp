@@ -31,15 +31,14 @@ bool KakuroSolver::UpdateValues() {
   bool updated = false;
   std::vector<std::pair<int, int> > possibilityUpdates;
 
-  for (int col = 0; col < board.GetWidth(); col++) {
-    for (int row = 0; row < board.GetHeight(); row++) {
+  for (int row = 0; row < board.GetHeight(); row++) {
+    for (int col = 0; col < board.GetWidth(); col++) {
       if (board.GetValue(row, col) != 0) {
         continue;
       }
       int possibilities = solverBoard.GetPossibilities(row, col);
-      if (std::has_single_bit(static_cast<unsigned int>(possibilities)) ) {
+      if (std::has_single_bit(static_cast<unsigned int>(possibilities))) {
         int value = std::countr_zero(static_cast<unsigned int>(possibilities));
-        std::cout << "setting value" << value << std::endl;
         board.SetValue(row, col, value);
         updated = true;
         possibilityUpdates.push_back({row, col});

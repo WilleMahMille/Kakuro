@@ -10,24 +10,22 @@ void KakuroSolver::KakuroSolverBoard::InitializePossibilities() {
   int width = board.GetWidth();
   int height = board.GetHeight();
 
-  int value = 0;
-
+  int allDigits = 0;
   for (int i = 1; i < 10; i++) {
-    value |= (1 << i);
+    allDigits |= (1 << i);
   }
 
-  possibilities = std::vector <std::vector<int > >(
-    width,
-    std::vector < int >(
-      height, value
-    )
+  // Create possibilities indexed as [row][col]
+  possibilities = std::vector<std::vector<int>>(
+    height,
+    std::vector<int>(width, allDigits)
   );
 
-  // remove all possibilities for blocked tiles
-  for (int i = 0; i < width; i++) {
-    for (int j = 0; j < height; j++) {
-      if (board.GetTileType(i, j) == KakuroTileType::BLOCK) {
-        possibilities[i][j] = 0;
+  // Remove all possibilities for blocked tiles
+  for (int row = 0; row < height; row++) {
+    for (int col = 0; col < width; col++) {
+      if (board.GetTileType(row, col) == KakuroTileType::BLOCK) {
+        possibilities[row][col] = 0;
       }
     }
   }
@@ -36,14 +34,14 @@ void KakuroSolver::KakuroSolverBoard::InitializePossibilities() {
 std::vector<KakuroSolver::RestrictionPosition> KakuroSolver::KakuroSolverBoard::InitializeRestrictions() {
   std::vector<RestrictionPosition> restrictions;
 
-  for (int i = 0; i < board.GetWidth(); i++) {
-    for (int j = 0; j < board.GetHeight(); j++) {
-      if (board.GetTileType(i, j) == KakuroTileType::BLOCK && (board.GetHorizontalValue(i, j) != 0 || board.GetVerticalValue(i, j) != 0)) {
-        if (board.GetHorizontalValue(i, j) != 0) {
-          restrictions.push_back(FindHorizontalRestriction(i, j));
+  for (int row = 0; row < board.GetHeight(); row++) {
+    for (int col = 0; col < board.GetWidth(); col++) {
+      if (board.GetTileType(row, col) == KakuroTileType::BLOCK && (board.GetHorizontalValue(row, col) != 0 || board.GetVerticalValue(row, col) != 0)) {
+        if (board.GetHorizontalValue(row, col) != 0) {
+          restrictions.push_back(FindHorizontalRestriction(row, col));
         }
-        if (board.GetVerticalValue(i,j) != 0 ) {
-          restrictions.push_back(FindVerticalRestriction(i, j));
+        if (board.GetVerticalValue(row, col) != 0) {
+          restrictions.push_back(FindVerticalRestriction(row, col));
         }
       }
     }

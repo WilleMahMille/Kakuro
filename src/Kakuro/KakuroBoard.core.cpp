@@ -113,97 +113,96 @@ KakuroBoard::KakuroBoard(int width, int height) : height(height), width(width){
   if (width <= 0 || height <= 0)
     throw std::invalid_argument("Width and height must be positive");
 
-  // Create empty maps and values of inputed sizes.
-  board = vector<vector<KakuroTile> >(width, vector<KakuroTile>(height));
+  // Create empty board indexed as [row][col]
+  board = vector<vector<KakuroTile> >(height, vector<KakuroTile>(width));
 };
 
 KakuroBoard::~KakuroBoard(){};
 
 void KakuroBoard::PrintBoard(int xOffset, int yOffset) {
-
-  for (int i = 0; i < width; i++) {
-    int xPos = i * 3 + xOffset;
-    for (int j = 0; j < height; j++) {
-      int yPos = j * 2 + yOffset;
-      board[i][j].PrintTile(xPos, yPos);
+  for (int row = 0; row < height; row++) {
+    int yPos = row * 2 + yOffset;
+    for (int col = 0; col < width; col++) {
+      int xPos = col * 3 + xOffset;
+      board[row][col].PrintTile(xPos, yPos);
     }
   }
 }
 
-void KakuroBoard::PrintTile(int tileX, int tileY, int xOffset, int yOffset, bool selected) {
+void KakuroBoard::PrintTile(int row, int col, int xOffset, int yOffset, bool selected) {
   if (selected) {
     utils::SetColor(Color::Green);
   }
   else {
     utils::SetColor(Color::White);
   }
-  int xPos = tileX * 3 + xOffset;
-  int yPos = tileY * 2 + yOffset;
-  board[tileX][tileY].PrintTile(xPos, yPos);
+  int xPos = col * 3 + xOffset;
+  int yPos = row * 2 + yOffset;
+  board[row][col].PrintTile(xPos, yPos);
   utils::SetColor(Color::White);
 }
 
-void KakuroBoard::SetTileType(int x, int y, KakuroTileType type){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::SetTileType(int row, int col, KakuroTileType type){
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
 
-  board[x][y].type = type;
+  board[row][col].type = type;
   if (type == KakuroTileType::NUMBER) {
-    board[x][y].horizontal = 0;
-    board[x][y].vertical = 0;
+    board[row][col].horizontal = 0;
+    board[row][col].vertical = 0;
   }
 };
 
-void KakuroBoard::SetHorizontalValue(int x, int y, int value){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::SetHorizontalValue(int row, int col, int value){
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  board[x][y].type = KakuroTileType::BLOCK;
-  board[x][y].value = 0;
-  board[x][y].horizontal = value;
+  board[row][col].type = KakuroTileType::BLOCK;
+  board[row][col].value = 0;
+  board[row][col].horizontal = value;
 };
 
-void KakuroBoard::SetVerticalValue(int x, int y, int value){
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::SetVerticalValue(int row, int col, int value){
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  board[x][y].type = KakuroTileType::BLOCK;
-  board[x][y].value = 0;
-  board[x][y].vertical = value;
+  board[row][col].type = KakuroTileType::BLOCK;
+  board[row][col].value = 0;
+  board[row][col].vertical = value;
 };
 
-void KakuroBoard::SetValue(int x, int y, int value ) {
-  if (!IsOnBoard(x, y)){
+void KakuroBoard::SetValue(int row, int col, int value){
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  board[x][y].value = value;
+  board[row][col].value = value;
 };
 
-KakuroTileType KakuroBoard::GetTileType(int x, int y) {
-  if (!IsOnBoard(x, y)){
+KakuroTileType KakuroBoard::GetTileType(int row, int col) {
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  return board[x][y].type;
+  return board[row][col].type;
 }
 
-int KakuroBoard::GetHorizontalValue(int x, int y) {
-  if (!IsOnBoard(x, y)){
+int KakuroBoard::GetHorizontalValue(int row, int col) {
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  return board[x][y].horizontal;
+  return board[row][col].horizontal;
 }
 
-int KakuroBoard::GetVerticalValue(int x, int y) {
-  if (!IsOnBoard(x, y)){
+int KakuroBoard::GetVerticalValue(int row, int col) {
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  return board[x][y].vertical;
+  return board[row][col].vertical;
 }
 
-int KakuroBoard::GetValue(int x, int y) {
-  if (!IsOnBoard(x, y)){
+int KakuroBoard::GetValue(int row, int col) {
+  if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
-  return board[x][y].value;
+  return board[row][col].value;
 }

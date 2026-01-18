@@ -29,30 +29,30 @@ public:
 
   // print functions
   void PrintBoard(int xOffset, int yOffset);
-  void PrintTile(int tileX, int tileY, int xOffset = 0, int yOffset = 0, bool selected = false);
+  void PrintTile(int row, int col, int xOffset = 0, int yOffset = 0, bool selected = false);
 
   // validation functions
   bool ValidateBoard();
-  bool ValidateRow(int x, int y);
-  bool ValidateColumn(int x, int y);
-  inline bool IsOnBoard(int x, int y) {return x >= 0 && x < width && y >= 0 && y < height; };
+  bool ValidateRow(int row, int col);
+  bool ValidateColumn(int row, int col);
+  inline bool IsOnBoard(int row, int col) {return row >= 0 && row < height && col >= 0 && col < width; };
 
   // setters
-  void SetTileType(int x, int y, KakuroTileType type);
-  void SetHorizontalValue(int x, int y, int value);
-  void SetVerticalValue(int x, int y, int value);
-  void SetValue(int x, int y, int value);
+  void SetTileType(int row, int col, KakuroTileType type);
+  void SetHorizontalValue(int row, int col, int value);
+  void SetVerticalValue(int row, int col, int value);
+  void SetValue(int row, int col, int value);
 
   // getters
-  KakuroTileType GetTileType(int x, int y);
-  int GetHorizontalValue(int x, int y);
-  int GetVerticalValue(int x, int y);
-  int GetValue(int x, int y);
+  KakuroTileType GetTileType(int row, int col);
+  int GetHorizontalValue(int row, int col);
+  int GetVerticalValue(int row, int col);
+  int GetValue(int row, int col);
   inline int GetWidth() const { return width; }
   inline int GetHeight() const { return height; }
 
 private:
 
   int width, height;
-  std::vector<std::vector<KakuroTile> > board; // first index is column, second is row, so [x][y]
+  std::vector<std::vector<KakuroTile> > board; // indexed as [row][col]
 };

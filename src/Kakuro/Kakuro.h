@@ -60,7 +60,7 @@ public:
 
 private:
   void PrintSetupMenu();
-  void PrintSelection(int x, int y, int xOffset, int yOffset);
+  void PrintSelection(int row, int col, int xOffset, int yOffset);
 
 
   KakuroBoard board;
