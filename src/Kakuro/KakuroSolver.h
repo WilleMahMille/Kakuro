@@ -1,10 +1,6 @@
 #pragma once
 #include "KakuroBoard.h"
 #include <vector>
-#include <array>
-#include <string_view>
-#include <map>
-#include <utility>
 
 
 
@@ -15,19 +11,24 @@ public:
 
   void Solve();
 
+  inline int GetPossibilities(int row, int col) { return solverBoard.GetPossibilities(row, col); }
+
+
 private:
 // CLASSES AND STRUCTS
   // A restriction is a vertical or horizontal sequence of cells that must sum to a given value.
   struct RestrictionPosition {
-    int row, col, length;
+    int row, col, length, value;
     bool isHorizontal;
+    // Each partition is a bitmask of digits (1-9) that sum to value
+    std::vector<int> partitions;
   };
   class KakuroSolverBoard {
   public:
     KakuroSolverBoard(KakuroBoard& board);
     inline ~KakuroSolverBoard() {};
     void RemovePossibility(int row, int col, int value);
-    std::vector<int> GetPossibilities(int row, int col);
+    int GetPossibilities(int row, int col);
     std::vector<RestrictionPosition> InitializeRestrictions();
 
   private:
@@ -36,61 +37,27 @@ private:
     RestrictionPosition FindHorizontalRestriction(int row, int col);
     RestrictionPosition FindVerticalRestriction(int row, int col);
     KakuroBoard& board;
-    std::vector<RestrictionPosition> ranges;
-    std::vector<std::vector< std::vector < bool > > > possibilities;
-  };
-  struct SumPartitionsElement {
-      int parts;
-      int value;
-      // represented as a bitmask
-      int partitions;
+    std::vector<std::vector< int > > possibilities;
   };
 
 
 // MEMBER VARIABLES AND FUNCTIONS
   KakuroBoard& board;
 
-  void CheckSumPartitions();
-  void RemoveSumPartition(const RestrictionPosition& restriction, int partition);
+  // update values and possibilities return true if any change was done and false otherwise.
+  bool UpdateValues();
+  bool UpdatePossibilities(int row, int col);
+
+  // Partition management
+  void InitializePartitions();
+  std::vector<int> GeneratePartitions(int length, int targetSum);
+  bool EliminatePartitions();
+  bool IsPartitionValid(const RestrictionPosition& restriction, int partition);
+  void UpdatePossibilitiesFromPartitions();
+  int ComputeAllowedDigits(const RestrictionPosition& restriction);
+  void RemoveDisallowedPossibilities(const RestrictionPosition& restriction, int allowedDigits);
 
   KakuroSolverBoard solverBoard;
+  std::vector<RestrictionPosition> restrictions;
 
-// CONSTANTS
-  inline static const std::map<std::pair<int, int>, int> sumPartitions = {
-        // Key: {length, value}, Value: partition
-        {{2, 3}, (1 << 1) | (1 << 2)},
-        {{2, 4}, (1 << 1) | (1 << 3)},
-        {{2, 16}, (1 << 7) | (1 << 9)},
-        {{2, 17}, (1 << 8) | (1 << 9)},
-        {{3, 6}, (1 << 1) | (1 << 2) | (1 << 3)},
-        {{3, 7}, (1 << 1) | (1 << 2) | (1 << 4)},
-        {{3, 23}, (1 << 6) | (1 << 8) | (1 << 9)},
-        {{3, 24}, (1 << 7) | (1 << 8) | (1 << 9)},
-        {{4, 10}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)},
-        {{4, 11}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 5)},
-        {{4, 29}, (1 << 5) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{4, 30}, (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{5, 15}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5)},
-        {{5, 16}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6)},
-        {{5, 34}, (1 << 4) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{5, 35}, (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{6, 21}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6)},
-        {{6, 22}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 7)},
-        {{6, 38}, (1 << 3) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{6, 39}, (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{7, 28}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7)},
-        {{7, 29}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 8)},
-        {{7, 41}, (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{7, 42}, (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 36}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8)},
-        {{8, 37}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 9)},
-        {{8, 38}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 8) | (1 << 9)},
-        {{8, 39}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 40}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 41}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 42}, (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 43}, (1 << 1) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{8, 44}, (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)},
-        {{9, 45}, (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)}
-    };
 };

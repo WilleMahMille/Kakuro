@@ -1,5 +1,5 @@
 #include "KakuroSolver.h"
-
+#include <iostream>
 
 KakuroSolver::KakuroSolverBoard::KakuroSolverBoard(KakuroBoard& board) : board(board) {
   InitializePossibilities();
@@ -10,16 +10,25 @@ void KakuroSolver::KakuroSolverBoard::InitializePossibilities() {
   int width = board.GetWidth();
   int height = board.GetHeight();
 
-  possibilities = std::vector <std::vector<std::vector<bool> > >(
+  int value = 0;
+
+  for (int i = 1; i < 10; i++) {
+    value |= (1 << i);
+  }
+
+  possibilities = std::vector <std::vector<int > >(
     width,
-    std::vector < std::vector <bool> >(
-      height, std::vector <bool> (10, false)
+    std::vector < int >(
+      height, value
     )
   );
 
+  // remove all possibilities for blocked tiles
   for (int i = 0; i < width; i++) {
     for (int j = 0; j < height; j++) {
-      AddPossibilities(i, j);
+      if (board.GetTileType(i, j) == KakuroTileType::BLOCK) {
+        possibilities[i][j] = 0;
+      }
     }
   }
 }
@@ -42,50 +51,67 @@ std::vector<KakuroSolver::RestrictionPosition> KakuroSolver::KakuroSolverBoard::
   return restrictions;
 }
 
+int KakuroSolver::KakuroSolverBoard::GetPossibilities(int row, int col) {
+  return possibilities[row][col];
+}
+
 KakuroSolver::RestrictionPosition KakuroSolver::KakuroSolverBoard::FindHorizontalRestriction(int row, int col) {
   const int width = board.GetWidth();
 
-  for (int i = col; i < width; i++) {
+  for (int i = col + 1; i < width; i++) {
     if (board.GetTileType(row, i) == KakuroTileType::BLOCK) {
-      return {
-        row,
-        col,
-        i - col,
-        true,
+      KakuroSolver::RestrictionPosition restriction = {
+        .row = row,
+        .col = col,
+        .length = i - (col + 1),
+        .value = board.GetHorizontalValue(row, col),
+        .isHorizontal = true,
       };
+      return restriction;
     }
   }
   return {
-    row,
-    col,
-    width - col,
-    true,
+    .row = row,
+    .col = col,
+    .length = width - (col + 1),
+    .value = board.GetHorizontalValue(row, col),
+    .isHorizontal = true,
   };
 }
 
 KakuroSolver::RestrictionPosition KakuroSolver::KakuroSolverBoard::FindVerticalRestriction(int row, int col) {
   const int height = board.GetHeight();
 
-  for (int i = row; i < height; i++) {
+  for (int i = row + 1; i < height; i++) {
     if (board.GetTileType(i, col) == KakuroTileType::BLOCK) {
       return {
-        row,
-        col,
-        i - row,
-        false,
+        .row = row,
+        .col = col,
+        .length = i - (row + 1),
+        .value = board.GetVerticalValue(row, col),
+        .isHorizontal = false,
       };
     }
   }
   return {
-    row,
-    col,
-    height - row,
-    false,
+    .row = row,
+    .col = col,
+    .length = height - (row + 1),
+    .value = board.GetVerticalValue(row, col),
+    .isHorizontal = false,
   };
 }
 
 
 void KakuroSolver::KakuroSolverBoard::RemovePossibility(int row, int col, int value) {
-  if (board.IsOnBoard(row, col) && value > 0 && value < 10)
-    possibilities[row][col][value] = false;
+  if(!board.IsOnBoard(row, col)) {
+    std::cerr << "Trying to remove possibility " << value << " from off-board tile, row:" << row << ", col:" << col << std::endl;
+    return;
+  }
+  if (!(value > 0 && value < 10)){
+    std::cerr << "Trying to remove unsupported value (not in 1-9)" << std::endl;
+    return;
+  }
+  std::cout << "Removing possibility " << value << " from row:" << row << " col:" << col << std::endl;
+  possibilities[row][col] &= ~(1 << value);
 }
