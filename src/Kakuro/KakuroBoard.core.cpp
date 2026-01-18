@@ -188,21 +188,21 @@ KakuroTileType KakuroBoard::GetTileType(int row, int col) {
 
 int KakuroBoard::GetHorizontalValue(int row, int col) {
   if (!IsOnBoard(row, col)){
-    throw out_of_range("Coordinates are out of range");
+    throw out_of_range("GetHorizontalValue Coordinates are out of range");
   }
   return board[row][col].horizontal;
 }
 
 int KakuroBoard::GetVerticalValue(int row, int col) {
   if (!IsOnBoard(row, col)){
-    throw out_of_range("Coordinates are out of range");
+    throw out_of_range("GetVerticalValue Coordinates are out of range");
   }
   return board[row][col].vertical;
 }
 
 int KakuroBoard::GetValue(int row, int col) {
   if (!IsOnBoard(row, col)){
-    throw out_of_range("Coordinates are out of range");
+    throw out_of_range("GetValue Coordinates are out of range");
   }
   return board[row][col].value;
 }
