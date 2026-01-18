@@ -187,8 +187,9 @@ void Kakuro::LoadTestBoard() {
   board.SetTileType(3, 0, KakuroTileType::BLOCK);
   board.SetRowValue(3, 0, 30);
   // cols 1-8: number cells
+  board.SetTileType(3, 8, KakuroTileType::BLOCK);
+  board.SetColValue(3, 8, 42);
   board.SetTileType(3, 9, KakuroTileType::BLOCK);
-  board.SetColValue(3, 9, 42);
 
   // Row 4
   board.SetTileType(4, 0, KakuroTileType::BLOCK);
