@@ -121,7 +121,7 @@ void KakuroSolver::UpdatePossibilitiesFromPartitions() {
   for (const BoardRestriction& restriction : restrictions) {
     int allowedDigits = ComputeAllowedDigits(restriction);
     if (allowedDigits == 0) {
-      std::cout << "Not allowed digits for restriction at row " << restriction.row << " col " << restriction.col << " with value " << restriction.value << " and length " << restriction.length << std::endl;
+      std::cerr << "Zero allowed digits for restriction at row " << restriction.row << " col " << restriction.col << " with value " << restriction.value << " and length " << restriction.length << std::endl;
     }
     RemoveDisallowedPossibilities(restriction, allowedDigits);
   }

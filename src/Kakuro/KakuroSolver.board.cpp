@@ -67,13 +67,6 @@ KakuroSolver::BoardRestriction KakuroSolver::KakuroSolverBoard::FindRestriction(
     int col = isHorizontal ? i : startCol;
     if (board.GetTileType(row, col) == KakuroTileType::BLOCK) {
       int length = i - startIter;
-      std::vector<int> partitions = GeneratePartitions(length, value);
-      std::cout << "partitions found for value " << value << ":";
-      for (int partition : partitions) {
-        std::cout << " " << partition;
-      }
-      std::cout << std::endl;
-
       return {
         .row = startRow,
         .col = startCol,
@@ -100,7 +93,6 @@ void KakuroSolver::KakuroSolverBoard::RemovePossibilities(int row, int col, int 
     std::cerr << "Trying to remove possibilities " << bitmask << " from off-board tile, row:" << row << ", col:" << col << std::endl;
     return;
   }
-  std::cout << "Removing possibilities " << bitmask << " from row " << row << " col " << col << std::endl;
   possibilities[row][col] &= ~bitmask;
 }
 
