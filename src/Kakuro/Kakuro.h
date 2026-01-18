@@ -54,6 +54,7 @@ public:
   inline ~Kakuro() { };
 
   int SetUpBoard();
+  void LoadTestBoard();
   inline void PrintBoard(int xOffset = xMenuOffset, int yOffset = yMenuOffset) { board.PrintBoard(xOffset, yOffset); }
   void Solve();
 
