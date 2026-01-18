@@ -72,16 +72,18 @@ std::vector<int> KakuroSolver::GeneratePartitions(int length, int targetSum) {
 
   // Iterate through all possible digit combinations (bitmasks from 1 to 511)
   // Each bit position 1-9 represents whether that digit is included
-  for (int mask = 1; mask < (1 << 10); mask++) {
-    // Check if this mask has the correct number of digits
-    if (std::popcount(static_cast<unsigned int>(mask)) != length) {
+  for (unsigned int mask = 1; mask <= (1 << 9); mask++) {
+
+    if (std::popcount(static_cast<unsigned int>(mask >> 1)) != length) {
       continue;
     }
 
     // Calculate sum of digits in this mask
     int sum = 0;
+    int digitCount = 0;
     for (int digit = 1; digit <= 9; digit++) {
       if (mask & (1 << digit)) {
+        digitCount++;
         sum += digit;
       }
     }
