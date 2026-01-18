@@ -12,8 +12,11 @@ KakuroSolver::KakuroSolver(KakuroBoard& board) : board(board), solverBoard(board
 void KakuroSolver::Solve() {
   std::cout << "Solving Kakuro Board..." << std::endl;
 
+  int iterCount = 0;
   bool updated = true;
-  while (updated) {
+  while (updated && iterCount < 100) {
+    iterCount++;
+    std::cout << "iter: " << iterCount << std::endl;
     updated = EliminatePartitions();
     UpdatePossibilitiesFromPartitions();
     updated = UpdateValues() || updated;
@@ -30,9 +33,13 @@ bool KakuroSolver::UpdateValues() {
 
   for (int col = 0; col < board.GetWidth(); col++) {
     for (int row = 0; row < board.GetHeight(); row++) {
+      if (board.GetValue(row, col) != 0) {
+        continue;
+      }
       int possibilities = solverBoard.GetPossibilities(row, col);
       if (std::has_single_bit(static_cast<unsigned int>(possibilities)) ) {
         int value = std::countr_zero(static_cast<unsigned int>(possibilities));
+        std::cout << "setting value" << value << std::endl;
         board.SetValue(row, col, value);
         updated = true;
         possibilityUpdates.push_back({row, col});
@@ -151,10 +158,7 @@ void KakuroSolver::RemoveDisallowedPossibilities(const RestrictionPosition& rest
     int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + i;
     int cellCol = restriction.isHorizontal ? restriction.col + i : restriction.col;
 
-    for (int digit = 1; digit <= 9; digit++) {
-      if (!(allowedDigits & (1 << digit))) {
-        solverBoard.RemovePossibility(cellRow, cellCol, digit);
-      }
-    }
+    solverBoard.RemovePossibilities(cellRow, cellCol, ~allowedDigits);
+
   }
 }

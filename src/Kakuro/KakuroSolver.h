@@ -27,7 +27,7 @@ private:
   public:
     KakuroSolverBoard(KakuroBoard& board);
     inline ~KakuroSolverBoard() {};
-    void RemovePossibility(int row, int col, int value);
+    void RemovePossibilities(int row, int col, int bitmask);
     int GetPossibilities(int row, int col);
     std::vector<RestrictionPosition> InitializeRestrictions();
 

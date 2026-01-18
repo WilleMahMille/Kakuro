@@ -103,15 +103,10 @@ KakuroSolver::RestrictionPosition KakuroSolver::KakuroSolverBoard::FindVerticalR
 }
 
 
-void KakuroSolver::KakuroSolverBoard::RemovePossibility(int row, int col, int value) {
+void KakuroSolver::KakuroSolverBoard::RemovePossibilities(int row, int col, int bitmask) {
   if(!board.IsOnBoard(row, col)) {
-    std::cerr << "Trying to remove possibility " << value << " from off-board tile, row:" << row << ", col:" << col << std::endl;
+    std::cerr << "Trying to remove possibilities " << bitmask << " from off-board tile, row:" << row << ", col:" << col << std::endl;
     return;
   }
-  if (!(value > 0 && value < 10)){
-    std::cerr << "Trying to remove unsupported value (not in 1-9)" << std::endl;
-    return;
-  }
-  std::cout << "Removing possibility " << value << " from row:" << row << " col:" << col << std::endl;
-  possibilities[row][col] &= ~(1 << value);
+  possibilities[row][col] &= ~bitmask;
 }
