@@ -39,8 +39,8 @@ public:
 
   // setters
   void SetTileType(int row, int col, KakuroTileType type);
-  void SetHorizontalValue(int row, int col, int value);
-  void SetVerticalValue(int row, int col, int value);
+  void SetRowValue(int row, int col, int value);
+  void SetColValue(int row, int col, int value);
   void SetValue(int row, int col, int value);
 
   // getters

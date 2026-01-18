@@ -18,7 +18,7 @@ int main() {
   std::cin >> choice;
 
   if (choice == 2) {
-    kakuro = new Kakuro(12, 12);
+    kakuro = new Kakuro(10, 12);
     kakuro->LoadTestBoard();
     setup = 1;
   } else {

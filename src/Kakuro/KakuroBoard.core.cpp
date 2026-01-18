@@ -154,7 +154,7 @@ void KakuroBoard::SetTileType(int row, int col, KakuroTileType type){
   }
 };
 
-void KakuroBoard::SetHorizontalValue(int row, int col, int value){
+void KakuroBoard::SetRowValue(int row, int col, int value){
   if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }
@@ -163,7 +163,7 @@ void KakuroBoard::SetHorizontalValue(int row, int col, int value){
   board[row][col].horizontal = value;
 };
 
-void KakuroBoard::SetVerticalValue(int row, int col, int value){
+void KakuroBoard::SetColValue(int row, int col, int value){
   if (!IsOnBoard(row, col)){
     throw out_of_range("Coordinates are out of range");
   }

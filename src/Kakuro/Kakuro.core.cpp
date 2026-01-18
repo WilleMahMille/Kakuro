@@ -114,7 +114,7 @@ int Kakuro::SetUpBoard() {
         PrintSetupMenu();
 
         if (numInput != INT_MIN) {
-          board.SetVerticalValue(row, col, numInput);
+          board.SetColValue(row, col, numInput);
         }
         else {
           std::cout << "Number too large or small, please enter a valid number";
@@ -131,7 +131,7 @@ int Kakuro::SetUpBoard() {
         PrintSetupMenu();
 
         if (numInput != INT_MIN) {
-          board.SetHorizontalValue(row, col, numInput);
+          board.SetRowValue(row, col, numInput);
         }
         else {
           std::cout << "Number too large or small, please enter a valid number";
@@ -147,130 +147,134 @@ int Kakuro::SetUpBoard() {
 }
 
 void Kakuro::LoadTestBoard() {
-  // Row 0: all blocks
-  for (int col = 0; col < 12; col++) {
+  // Board is 10 columns x 12 rows based on the provided image
+
+  // Row 0: all blocks with vertical clues
+  for (int col = 0; col < 10; col++) {
     board.SetTileType(0, col, KakuroTileType::BLOCK);
   }
-  board.SetVerticalValue(0, 3, 20);
-  board.SetVerticalValue(0, 4, 8);
-  board.SetVerticalValue(0, 5, 12);
-  board.SetVerticalValue(0, 9, 4);
-  board.SetVerticalValue(0, 10, 7);
+  board.SetColValue(0, 3, 29);
+  board.SetColValue(0, 4, 11);
+  board.SetColValue(0, 7, 30);
+  board.SetColValue(0, 8, 10);
+  board.SetColValue(0, 9, 4);
 
   // Row 1
   board.SetTileType(1, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(1, 0, 9);
+  board.SetTileType(1, 1, KakuroTileType::BLOCK);
+  board.SetColValue(1, 1, 3);
   board.SetTileType(1, 2, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(1, 2, 36);
-  board.SetVerticalValue(1, 2, 23);
-  board.SetTileType(1, 7, KakuroTileType::BLOCK);
-  board.SetVerticalValue(1, 7, 11);
-  board.SetTileType(1, 8, KakuroTileType::BLOCK);
-  board.SetVerticalValue(1, 8, 8);
-  board.SetTileType(1, 11, KakuroTileType::BLOCK);
+  board.SetColValue(1, 2, 30);
+  board.SetRowValue(1, 2, 8);
+  // cols 3-4: number cells
+  board.SetTileType(1, 5, KakuroTileType::BLOCK);
+  board.SetTileType(1, 6, KakuroTileType::BLOCK);
+  board.SetColValue(1, 6, 7);
+  board.SetRowValue(1, 6, 8);
+  // cols 7-9: number cells
+
 
   // Row 2
   board.SetTileType(2, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(2, 0, 30);
-  board.SetTileType(2, 6, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(2, 6, 7);
-  board.SetVerticalValue(2, 6, 11);
-  board.SetTileType(2, 11, KakuroTileType::BLOCK);
+  board.SetRowValue(2, 0, 24);
+  // cols 1-4: number cells
+  board.SetTileType(2, 5, KakuroTileType::BLOCK);
+  board.SetColValue(2, 5, 28);
+  board.SetRowValue(2, 5, 25);
+  // cols 6-9: number cells
 
   // Row 3
   board.SetTileType(3, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(3, 0, 11);
-  board.SetTileType(3, 5, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(3, 5, 29);
-  board.SetVerticalValue(3, 5, 9);
-  board.SetTileType(3, 8, KakuroTileType::BLOCK);
-  board.SetVerticalValue(3, 8, 35);
+  board.SetRowValue(3, 0, 30);
+  // cols 1-8: number cells
   board.SetTileType(3, 9, KakuroTileType::BLOCK);
-  board.SetVerticalValue(3, 9, 29);
+  board.SetColValue(3, 9, 42);
 
   // Row 4
   board.SetTileType(4, 0, KakuroTileType::BLOCK);
-  board.SetVerticalValue(4, 0, 8);
   board.SetTileType(4, 1, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(4, 1, 24);
-  board.SetTileType(4, 4, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(4, 4, 14);
-  board.SetVerticalValue(4, 4, 10);
-  board.SetTileType(4, 7, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(4, 7, 3);
-  board.SetVerticalValue(4, 7, 9);
-  board.SetTileType(4, 11, KakuroTileType::BLOCK);
+  board.SetColValue(4, 1, 20);
+  board.SetRowValue(4, 1, 19);
+  // cols 2-5: number cells
+  board.SetTileType(4, 6, KakuroTileType::BLOCK);
+  board.SetColValue(4, 6, 9);
+  board.SetRowValue(4, 6, 4);
+  // cols 7-9: number cells
+  board.SetTileType(4, 9, KakuroTileType::BLOCK);
+  board.SetColValue(4, 9, 11);
 
   // Row 5
   board.SetTileType(5, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(5, 0, 14);
+  board.SetRowValue(5, 0, 13);
+  // cols 1-2: number cells
   board.SetTileType(5, 3, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(5, 3, 15);
-  board.SetVerticalValue(5, 3, 17);
-  board.SetTileType(5, 6, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(5, 6, 16);
-  board.SetVerticalValue(5, 6, 12);
-  board.SetTileType(5, 10, KakuroTileType::BLOCK);
-  board.SetTileType(5, 11, KakuroTileType::BLOCK);
+  board.SetTileType(5, 4, KakuroTileType::BLOCK);
+  board.SetRowValue(5, 4, 27);
+  board.SetColValue(5, 4, 10);
+  // cols 5-9: number cells
 
   // Row 6
   board.SetTileType(6, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(6, 0, 45);
-  board.SetTileType(6, 10, KakuroTileType::BLOCK);
-  board.SetTileType(6, 11, KakuroTileType::BLOCK);
+  board.SetRowValue(6, 0, 16);
+  // cols 1-2: number cells
+  board.SetTileType(6, 3, KakuroTileType::BLOCK);
+  board.SetRowValue(6, 3, 12);
+  board.SetColValue(6, 3, 32);
+  // cols 4-6: number cells
+  board.SetTileType(6, 7, KakuroTileType::BLOCK);
+  board.SetRowValue(6, 7, 7);
+  // col 8-9: number cell
 
   // Row 7
   board.SetTileType(7, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(7, 0, 13);
-  board.SetTileType(7, 3, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(7, 3, 10);
-  board.SetVerticalValue(7, 3, 15);
+  board.SetRowValue(7, 0, 20);
+  // cols 1-5: number cells
   board.SetTileType(7, 6, KakuroTileType::BLOCK);
-  board.SetVerticalValue(7, 6, 19);
+  board.SetColValue(7, 6, 21);
   board.SetTileType(7, 7, KakuroTileType::BLOCK);
-  board.SetVerticalValue(7, 7, 6);
-  board.SetTileType(7, 10, KakuroTileType::BLOCK);
-  board.SetTileType(7, 11, KakuroTileType::BLOCK);
+  board.SetColValue(7, 7, 11);
+  board.SetRowValue(7, 7, 5);
+  // cols 8-9: number cells
 
   // Row 8
   board.SetTileType(8, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(8, 0, 12);
-  board.SetTileType(8, 3, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(8, 3, 7);
-  board.SetVerticalValue(8, 3, 6);
-  board.SetTileType(8, 6, KakuroTileType::BLOCK);
-  board.SetVerticalValue(8, 6, 6);
-  board.SetTileType(8, 10, KakuroTileType::BLOCK);
-  board.SetVerticalValue(8, 10, 6);
+  board.SetTileType(8, 1, KakuroTileType::BLOCK);
+  board.SetRowValue(8, 1, 9);
+  // cols 2-3: number cells
+  board.SetTileType(8, 4, KakuroTileType::BLOCK);
+  board.SetColValue(8, 4, 7);
+  board.SetRowValue(8, 4, 12);
+  // cols 5-8: number cells
+  board.SetTileType(8, 9, KakuroTileType::BLOCK);
+  board.SetColValue(8, 9, 11);
 
   // Row 9
   board.SetTileType(9, 0, KakuroTileType::BLOCK);
   board.SetTileType(9, 1, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(9, 1, 9);
+  board.SetColValue(9, 1, 4);
   board.SetTileType(9, 2, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(9, 2, 12);
-  board.SetVerticalValue(9, 2, 13);
-  board.SetTileType(9, 5, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(9, 5, 13);
-  board.SetTileType(9, 6, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(9, 6, 10);
-  board.SetVerticalValue(9, 6, 10);
+  board.SetColValue(9, 2, 10);
+  board.SetRowValue(9, 2, 39);
+  // cols 3-9: number cells
 
   // Row 10
   board.SetTileType(10, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(10, 0, 19);
-  board.SetTileType(10, 4, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(10, 4, 29);
-  board.SetTileType(10, 9, KakuroTileType::BLOCK);
+  board.SetRowValue(10, 0, 24);
+  // cols 1-4: number cells
+  board.SetTileType(10, 5, KakuroTileType::BLOCK);
+  board.SetRowValue(10, 5, 13);
+  // cols 6-9: number cells
 
   // Row 11
   board.SetTileType(11, 0, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(11, 0, 5);
+  board.SetRowValue(11, 0, 11);
+  // cols 1-3: number cells
   board.SetTileType(11, 4, KakuroTileType::BLOCK);
-  board.SetHorizontalValue(11, 4, 24);
+  board.SetTileType(11, 5, KakuroTileType::BLOCK);
+  board.SetRowValue(11, 5, 14);
+  // cols 6-7: number cells
+  board.SetTileType(11, 8, KakuroTileType::BLOCK);
   board.SetTileType(11, 9, KakuroTileType::BLOCK);
-  board.SetTileType(11, 10, KakuroTileType::BLOCK);
-  board.SetTileType(11, 11, KakuroTileType::BLOCK);
 }
 
 void Kakuro::Solve() {
@@ -282,6 +286,10 @@ void Kakuro::Solve() {
   std::cout << "Solved!" << std::endl;
 
   std::cout << "Board:" << std::endl;
+
+  PrintBoard();
+
+  std::cout << std::endl << std::endl;
 
   for (int row = 0; row < board.GetHeight(); row++) {
     for (int col = 0; col < board.GetWidth(); col++) {
