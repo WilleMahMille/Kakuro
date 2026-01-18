@@ -48,7 +48,7 @@ private:
 
   // update values and possibilities return true if any change was done and false otherwise.
   bool UpdateValues();
-  bool UpdatePossibilities(int row, int col);
+  bool UpdatePossibilities();
 
   // Partition management
   bool EliminatePartitions();

@@ -30,18 +30,20 @@ bool KakuroSolver::SolveStep() {
   updated = EliminatePartitions();
   UpdatePossibilitiesFromPartitions();
   updated = UpdateValues() || updated;
+  updated = UpdatePossibilities() || updated;
+
 
   return updated;
 }
 
 bool KakuroSolver::UpdateValues() {
   // iterates through the board and checks if any tile only has a single possibility remaining.
-  // If so, it sets it and then updates the possibilities
+  // If so, it sets it
   bool updated = false;
-  std::vector<std::pair<int, int> > possibilityUpdates;
 
   for (int row = 0; row < board.GetHeight(); row++) {
     for (int col = 0; col < board.GetWidth(); col++) {
+      // value already set
       if (board.GetValue(row, col) != 0) {
         continue;
       }
@@ -50,22 +52,38 @@ bool KakuroSolver::UpdateValues() {
         int value = std::countr_zero(static_cast<unsigned int>(possibilities));
         board.SetValue(row, col, value);
         updated = true;
-        possibilityUpdates.push_back({row, col});
       }
     }
-  }
-
-
-  // lastly update all possibilities. This is to allow for single forward steps,
-  // without using information gained in the current step to calculate the current step.
-  for (auto [row, col] : possibilityUpdates) {
-    updated = UpdatePossibilities(row, col) || updated;
   }
 
   return updated;
 }
 
-bool KakuroSolver::UpdatePossibilities(int row, int col) {
+bool KakuroSolver::UpdatePossibilities() {
+  // Iterates through all restrictions and checks for any values set.
+  // Removes all possibilities of those values from that restriction.
+
+  for (BoardRestriction& restriction : restrictions) {
+    int removeValues = 0;
+    for (int i = 1; i <= restriction.length; i++) {
+      int row = restriction.isHorizontal ? restriction.row : (restriction.row + i);
+      int col = restriction.isHorizontal ? (restriction.col + i) : restriction.col;
+
+      int value = board.GetValue(row, col);
+      if (value != 0) {
+        removeValues |= (1 << value);
+      }
+    }
+    for (int i = 1; i <= restriction.length; i++) {
+      int row = restriction.isHorizontal ? restriction.row : restriction.row + i;
+      int col = restriction.isHorizontal ? restriction.col + i : restriction.col;
+
+      if (board.GetValue(row, col) == 0) {
+        solverBoard.RemovePossibilities(row, col, removeValues);
+      }
+    }
+
+  }
   // unimplemented
   return false;
 }
@@ -129,7 +147,6 @@ void KakuroSolver::UpdatePossibilitiesFromPartitions() {
 
 int KakuroSolver::ComputeAllowedDigits(const BoardRestriction& restriction) {
   int allowed = 0;
-  std::cout << "partition length: " << restriction.partitions.size() << std::endl;
   for (int partition : restriction.partitions) {
     allowed |= partition;
   }
