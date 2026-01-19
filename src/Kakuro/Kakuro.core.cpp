@@ -285,8 +285,11 @@ void Kakuro::Solve() {
 
 
   KakuroSolver solver(board);
-  for (int i = 0; i < 1; i++) {
-    solver.SolveStep();
+  char input;
+  for (int i = 0; i < 15; i++) {
+    if(!solver.SolveStep()){
+      break;
+    }
   }
   std::cout << "Solved!" << std::endl;
   std::cout << "Board:" << std::endl;
