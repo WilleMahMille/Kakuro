@@ -117,12 +117,16 @@ bool KakuroSolver::EliminatePartitions() {
 }
 
 bool KakuroSolver::IsPartitionValid(const BoardRestriction& restriction, int partition) {
+  int includedPossibilities = 0;
+
   for (int i = 1; i <= restriction.length; i++) {
     int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + i;
     int cellCol = restriction.isHorizontal ? restriction.col + i : restriction.col;
 
     int cellValue = board.GetValue(cellRow, cellCol);
     int cellPossibilities = solverBoard.GetPossibilities(cellRow, cellCol);
+
+    includedPossibilities |= cellPossibilities;
 
     // If cell has a value, partition must include that digit
     if (cellValue != 0) {
@@ -134,6 +138,10 @@ bool KakuroSolver::IsPartitionValid(const BoardRestriction& restriction, int par
     else if ((partition & cellPossibilities) == 0) {
       return false;
     }
+  }
+  // All numbers in partition must be found atleast once
+  if ((includedPossibilities & partition) != partition) {
+    return false;
   }
   return true;
 }
