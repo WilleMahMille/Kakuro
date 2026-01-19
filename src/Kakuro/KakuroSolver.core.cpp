@@ -262,6 +262,16 @@ void KakuroSolver::PrintBoardWithPossibilities(bool includePartitions) {
   }
   std::cout << "+" << std::endl;
 
+  int unsolvedCells = 0;
+  for (int row = 0; row < board.GetHeight(); row++) {
+    for (int col = 0; col < board.GetWidth(); col++) {
+      if (board.GetTileType(row, col) == KakuroTileType::NUMBER && board.GetValue(row, col) == 0) {
+        unsolvedCells++;
+      }
+    }
+  }
+
+  std::cout << "Unsolved cells: " << unsolvedCells << std::endl;
 
   if(includePartitions) {
     for (BoardRestriction restriction : restrictions) {
