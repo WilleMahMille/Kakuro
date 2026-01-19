@@ -13,7 +13,7 @@ public:
   bool SolveStep();
 
   inline int GetPossibilities(int row, int col) { return solverBoard.GetPossibilities(row, col); }
-  void PrintBoardWithPossibilities();
+  void PrintBoardWithPossibilities(bool includePartitions = false);
 
 
 private:
@@ -44,19 +44,24 @@ private:
 
 
 // MEMBER VARIABLES AND FUNCTIONS
-  KakuroBoard& board;
 
+// Functions
   // update values and possibilities return true if any change was done and false otherwise.
   bool UpdateValues();
-  bool UpdatePossibilities();
+
 
   // Partition management
-  bool EliminatePartitions();
   bool IsPartitionValid(const BoardRestriction& restriction, int partition);
   void UpdatePossibilitiesFromPartitions();
   int ComputeAllowedDigits(const BoardRestriction& restriction);
   void RemoveDisallowedPossibilities(const BoardRestriction& restriction, int allowedDigits);
 
+  // Elimination
+  bool EliminatePossibilities();
+  bool EliminatePartitions();
+
+// member variables
+  KakuroBoard& board;
   KakuroSolverBoard solverBoard;
   std::vector<BoardRestriction> restrictions;
 

@@ -30,7 +30,7 @@ bool KakuroSolver::SolveStep() {
   updated = EliminatePartitions();
   UpdatePossibilitiesFromPartitions();
   updated = UpdateValues() || updated;
-  updated = UpdatePossibilities() || updated;
+  updated = EliminatePossibilities() || updated;
 
 
   return updated;
@@ -59,7 +59,7 @@ bool KakuroSolver::UpdateValues() {
   return updated;
 }
 
-bool KakuroSolver::UpdatePossibilities() {
+bool KakuroSolver::EliminatePossibilities() {
   // Iterates through all restrictions and checks for any values set.
   // Removes all possibilities of those values from that restriction.
 
@@ -97,6 +97,9 @@ bool KakuroSolver::EliminatePartitions() {
     for (int partition : restriction.partitions) {
       if (IsPartitionValid(restriction, partition)) {
         remainingPartitions.push_back(partition);
+      }
+      else {
+        std::cout << "Removed partition" << std::endl;
       }
     }
 
@@ -168,7 +171,7 @@ void KakuroSolver::RemoveDisallowedPossibilities(const BoardRestriction& restric
   }
 }
 
-void KakuroSolver::PrintBoardWithPossibilities() {
+void KakuroSolver::PrintBoardWithPossibilities(bool includePartitions) {
   const int cellWidth = 7;  // Width for each cell
   const int cellHeight = 3; // Height for each cell (3 rows for 3x3 grid)
 
@@ -250,4 +253,23 @@ void KakuroSolver::PrintBoardWithPossibilities() {
     }
   }
   std::cout << "+" << std::endl;
+
+
+  if(includePartitions) {
+    for (BoardRestriction restriction : restrictions) {
+      std::cout << "Restriction " << restriction.value << " at row " << restriction.row << " col " << restriction.col << " has partitions: ";
+      for (int partition : restriction.partitions) {
+        std::cout << "{ ";
+        for (int digit = 1; digit < 10; digit++){
+          if ((partition & (1 << digit)) != 0) {
+            std::cout << digit << " ";
+          }
+        }
+        std::cout << "} ";
+      }
+      std::cout << std::endl;
+    }
+  }
+
+
 }

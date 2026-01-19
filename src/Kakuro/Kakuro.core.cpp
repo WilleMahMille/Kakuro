@@ -295,5 +295,6 @@ void Kakuro::Solve() {
   std::cout << "Board:" << std::endl;
   std::cout << std::endl << std::endl;
 
-  solver.PrintBoardWithPossibilities();
+  solver.PrintBoardWithPossibilities(true);
+
 }
