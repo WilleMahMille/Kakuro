@@ -1,7 +1,7 @@
-#include "kakuro.h"
 #include <iostream>
-#include "../utils/utils.h"
 #include "KakuroSolver.h"
+#include "Kakuro.h"
+#include "../utils/utils.h"
 
 
 void Kakuro::PrintSetupMenu() {
@@ -285,7 +285,6 @@ void Kakuro::Solve() {
 
 
   KakuroSolver solver(board);
-  char input;
   for (int i = 0; i < 20; i++) {
     if(!solver.SolveStep()){
       break;

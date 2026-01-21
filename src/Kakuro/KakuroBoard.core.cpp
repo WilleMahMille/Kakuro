@@ -109,7 +109,7 @@ void KakuroTile::PrintTile(int xOffset, int yOffset) {
   utils::MoveCursor(xOffset + 1, yOffset);
 }
 
-KakuroBoard::KakuroBoard(int width, int height) : height(height), width(width){
+KakuroBoard::KakuroBoard(int width, int height) : width(width), height(height) {
   if (width <= 0 || height <= 0)
     throw std::invalid_argument("Width and height must be positive");
 
