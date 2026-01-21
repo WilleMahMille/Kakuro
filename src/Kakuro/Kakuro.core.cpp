@@ -286,7 +286,7 @@ void Kakuro::Solve() {
 
   KakuroSolver solver(board);
   char input;
-  for (int i = 0; i < 15; i++) {
+  for (int i = 0; i < 20; i++) {
     if(!solver.SolveStep()){
       break;
     }
@@ -295,6 +295,6 @@ void Kakuro::Solve() {
   std::cout << "Board:" << std::endl;
   std::cout << std::endl << std::endl;
 
-  solver.PrintBoardWithPossibilities(true);
+  solver.PrintBoardWithPossibilities();
 
 }
