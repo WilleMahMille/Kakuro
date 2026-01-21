@@ -7,6 +7,7 @@
 using namespace std;
 
 void KakuroTile::PrintValue(int x, int y) {
+  // No longer used, but a very ugly and simple value printer for the board
   const std::string fullBlock = "\u2588";
   const std::string lowerHalfBlock = "\u2584";
   const std::string upperHalfBlock = "\u2580";
