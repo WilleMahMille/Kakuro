@@ -6,7 +6,6 @@
 
 KakuroSolver::KakuroSolver(KakuroBoard& board) : board(board), solverBoard(board) {
   restrictions = solverBoard.InitializeRestrictions();
-  std::cout << "Restrictions found : " << restrictions.size() << std::endl;
 }
 
 
@@ -29,6 +28,7 @@ bool KakuroSolver::SolveStep() {
   bool updated = false;
   updated = EliminatePartitions();
   UpdatePossibilitiesFromPartitions();
+  updated = EliminateIncompatibleDigits() || updated;
   updated = UpdateValues() || updated;
   updated = EliminatePossibilities() || updated;
 
@@ -98,14 +98,11 @@ bool KakuroSolver::EliminatePartitions() {
       if (IsPartitionValid(restriction, partition)) {
         remainingPartitions.push_back(partition);
       }
-      else {
-        std::cout << "Removed partition" << std::endl;
-      }
     }
 
     if (remainingPartitions.size() < restriction.partitions.size()) {
       if (remainingPartitions.size() == 0) {
-        std::cout << "empty remaining partitions for restriction " << restriction.value << " at row " << restriction.row << " col " << restriction.col << std::endl;
+        std::cerr << "Empty remaining partitions for restriction " << restriction.value << " at row " << restriction.row << " col " << restriction.col << ", solution wont be found" << std::endl;
       }
 
       anyEliminated = true;
@@ -119,9 +116,9 @@ bool KakuroSolver::EliminatePartitions() {
 bool KakuroSolver::IsPartitionValid(const BoardRestriction& restriction, int partition) {
   int includedPossibilities = 0;
 
-  for (int i = 1; i <= restriction.length; i++) {
-    int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + i;
-    int cellCol = restriction.isHorizontal ? restriction.col + i : restriction.col;
+  for (int cellIdx = 1; cellIdx <= restriction.length; cellIdx++) {
+    int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + cellIdx;
+    int cellCol = restriction.isHorizontal ? restriction.col + cellIdx : restriction.col;
 
     int cellValue = board.GetValue(cellRow, cellCol);
     int cellPossibilities = solverBoard.GetPossibilities(cellRow, cellCol);
@@ -154,6 +151,95 @@ void KakuroSolver::UpdatePossibilitiesFromPartitions() {
     }
     RemoveDisallowedPossibilities(restriction, allowedDigits);
   }
+}
+
+bool KakuroSolver::EliminateIncompatibleDigits() {
+  // Eliminates digits that do not have a compatible partition,
+  // i.e. removes any digits that do not have compatible partitions.
+
+  bool updated = false;
+
+  for (const BoardRestriction& restriction: restrictions) {
+    for (int cellIdx = 0; cellIdx < restriction.length; cellIdx++) {
+
+      int cellRow = restriction.isHorizontal ? restriction.row : restriction.row + cellIdx;
+      int cellCol = restriction.isHorizontal ? restriction.col + cellIdx : restriction.col;
+      // check if value is already set
+      if (board.GetValue(cellRow, cellCol) != 0) {
+        continue;
+      }
+      int currentPossibilities = solverBoard.GetPossibilities(cellRow, cellCol);
+      int consistentDigits = 0;
+
+      for (int digit = 1; digit <= 9; digit++) {
+        if (!(currentPossibilities & (1 << digit))) {
+          continue;
+        }
+        if (CheckDigitCompatibility(restriction, digit, cellIdx)) {
+          consistentDigits |= (1 << digit);
+        }
+      }
+      // Remove inconsistent digits
+      if (consistentDigits != currentPossibilities) {
+        int toRemove = currentPossibilities & ~consistentDigits;
+        solverBoard.RemovePossibilities(cellRow, cellCol, toRemove);
+        updated = true;
+      }
+    }
+  }
+  return updated;
+}
+
+bool KakuroSolver::CheckDigitCompatibility(const BoardRestriction& restriction, int digit, int cellIdx) {
+  // Checks if a digit has compatible partitions in other positions of a restriction,
+  // i.e. ensures that a digit can be valid in a given position.
+
+  // Stores all partitions that contain this digit
+  std::vector<int> partitionsWithDigit;
+  for (int partition : restriction.partitions) {
+    if (partition & (1 << digit)) {
+      partitionsWithDigit.push_back(partition);
+    }
+  }
+
+
+  for (int otherIdx = 1; otherIdx <= restriction.length; otherIdx++) {
+    if (otherIdx == cellIdx) continue;
+
+    int otherRow = restriction.isHorizontal ? restriction.row : restriction.row + otherIdx;
+    int otherCol = restriction.isHorizontal ? restriction.col + otherIdx : restriction.col;
+
+    int otherValue = board.GetValue(otherRow, otherCol);
+    if (otherValue != 0) {
+      // Other cell has a value, ensure a partition with the provided digit and this value exists.
+      bool foundCompatiblePartition = false;
+      for (int partition : partitionsWithDigit) {
+        if (partition & (1 << otherValue)) {
+          foundCompatiblePartition = true;
+          break;
+        }
+      }
+      if (!foundCompatiblePartition) {
+        return false;
+      }
+    } else {
+      // Other cell doesn't have value, check if any compatible values exist.
+      int compatibleValues = 0;
+      for (int partition : partitionsWithDigit) {
+        // Remove our candidate digit from partition (since current cell will use it)
+        int remainingDigits = partition & ~(1 << digit);
+        // Intersect with other cell's current possibilities
+        compatibleValues |= (remainingDigits & solverBoard.GetPossibilities(otherRow, otherCol));
+      }
+
+      // If no compatible values found, this digit doesn't work
+      if (compatibleValues == 0) {
+        return false;
+      }
+    }
+  }
+
+  return true;
 }
 
 int KakuroSolver::ComputeAllowedDigits(const BoardRestriction& restriction) {
@@ -271,7 +357,9 @@ void KakuroSolver::PrintBoardWithPossibilities(bool includePartitions) {
     }
   }
 
-  std::cout << "Unsolved cells: " << unsolvedCells << std::endl;
+  if (unsolvedCells != 0) {
+    std::cout << "Could not solve all cells, # of unsolved cells: " << unsolvedCells << std::endl;
+  }
 
   if(includePartitions) {
     for (BoardRestriction restriction : restrictions) {
@@ -288,6 +376,5 @@ void KakuroSolver::PrintBoardWithPossibilities(bool includePartitions) {
       std::cout << std::endl;
     }
   }
-
 
 }

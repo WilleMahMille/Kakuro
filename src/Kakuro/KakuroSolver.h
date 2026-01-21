@@ -59,6 +59,10 @@ private:
   // Elimination
   bool EliminatePossibilities();
   bool EliminatePartitions();
+  bool EliminateIncompatibleDigits();
+
+  // Other funcitons
+  bool CheckDigitCompatibility(const BoardRestriction& restriction, int digit, int cellIdx);
 
 // member variables
   KakuroBoard& board;
